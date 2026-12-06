@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thirds to triads</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday practice, calm and clear, for 10-minute sessions
+   IDEA a bass method book card: rosewood fretboard charts with coloured degree dots
+   PICTURE every shape of the step, drawn on rosewood boards, with the play path arrowed
+   COLOUR white or night rosewood ground, rosewood boards, degree inks red 1, gold 3, cyan 5, violet 7
+   TYPE Archivo condensed 800 for titles + Archivo text
+   LAYOUT wood band title and today, sticky metronome, step pills, guided lesson card or drills panel, then shape sections; stacked on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#160e0a);--ink:light-dark(#1d140f,#f2ebe3);--mute:light-dark(#6b5a4e,#bcae9f);--line:light-dark(#e7ded4,#3a291f);--panel:light-dark(#fbf7f3,#1f150f);--acc:light-dark(#c2361c,#ff7a5c);--wood:#3a2418;--wood2:#25160e;--cream:#f4ece2}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:150px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-stretch:72%;font-weight:800;line-height:1.05;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(36px,6vw,52px)}
+h2{font-size:clamp(28px,4vw,38px)}
+h3{font-size:20px}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #ffd03a;outline-offset:2px}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--wood);color:var(--cream)}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+.top p{margin:12px 0 0;max-width:62ch;color:#e6d8c8}
+.today{background:var(--wood2);border:1px solid #5a3a28;border-radius:10px;padding:16px}
+.today h3{margin-bottom:10px}
+.roots{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:44px;min-width:48px;padding:0 12px;border-radius:8px;border:1px solid #6b4a36;background:transparent;color:var(--cream);font-weight:700}
+.chip.on{background:#ffd03a;color:#1b0f0a;border-color:#ffd03a}
+.find{margin:10px 0 0;font-size:15px;color:#e6d8c8}
+.sess{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid #5a3a28}
+.sess output{font-size:15px;color:#e6d8c8}
+.sess output b{color:var(--cream);font-variant-numeric:tabular-nums}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700}
+.btn.hot{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn[hidden]{display:none}
+.top .btn{background:var(--cream);color:#1b0f0a;border-color:var(--cream)}
+.metro{position:sticky;top:0;z-index:5;background:var(--wood2);color:var(--cream);padding:10px max(5vw,16px);border-bottom:1px solid #5a3a28}
+.metro .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.mi{display:flex;align-items:baseline;gap:8px}
+.mi output{font-size:34px;font-weight:800;font-stretch:72%;font-variant-numeric:tabular-nums;min-width:2.2ch;text-align:right}
+.lights{display:flex;gap:6px;align-self:center}
+.lights i{width:14px;height:14px;border-radius:50%;background:#5a3a28;transition:background .05s}
+.lights i.on{background:#4fd1e0}.lights i.on.a{background:#ff6a4d}
+.mc{display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex:1}
+.mc .btn{background:transparent;color:var(--cream);border-color:#6b4a36}
+.mc .go{background:#ff6a4d;border-color:#ff6a4d;color:#1b0f0a;min-width:92px}
+input[type=range]{flex:1;min-width:120px;accent-color:#ffd03a;height:44px}
+.seg{display:flex;border:1px solid #6b4a36;border-radius:8px;overflow:hidden}
+.seg button{min-height:42px;min-width:44px;border:0;background:transparent;color:var(--cream);font-weight:700}
+.seg button.on{background:#ffd03a;color:#1b0f0a}
+.seg span{align-self:center;padding:0 8px;font-size:14px;color:#e6d8c8}
+.steps{display:flex;gap:8px;overflow-x:auto;padding:14px max(5vw,16px);border-bottom:1px solid var(--line)}
+.pill{flex:none;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;white-space:nowrap}
+.pill.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ok{color:var(--acc);font-weight:800}
+.on .ok{color:#ffd03a}
+.goal{font-size:18px;margin:10px 0 0;max-width:70ch}
+.card{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;margin-top:20px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-top:24px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px;border:1px solid #1b0f0a}
+.sec{margin-top:28px}
+.sec h3{font-size:24px}
+.grp{font-size:32px;margin-top:40px;padding-bottom:8px;border-bottom:2px solid var(--ink)}
+.count{margin:6px 0 12px;font-size:15px;color:var(--mute)}
+.figs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:16px}
+figure{margin:0}
+figure.wide{grid-column:1/-1;max-width:640px}
+.fig{position:relative;height:152px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font-family:Archivo,system-ui,sans-serif}
+.fig text.sn{fill:var(--mute);font-size:13px;font-weight:600}
+figcaption{margin-top:6px;font-size:15px}
+figcaption span{display:block;color:var(--mute)}
+.drills{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.drills ol{margin:10px 0 0;padding-left:22px}
+.drills li{margin-bottom:8px}
+.say{margin:0;padding:12px 14px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
+.say b{color:var(--acc)}
+.tempo{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tempo p{margin:0;flex-basis:100%;font-size:15px;color:var(--mute)}
+.tempo p b{color:var(--ink);white-space:nowrap}
+.done{display:flex;align-items:center;gap:10px;margin-top:14px;min-height:44px;font-weight:700}
+.done input{width:22px;height:22px;accent-color:var(--acc)}
+.pn{display:flex;justify-content:space-between;gap:10px;margin-top:32px}
+.scroll{overflow-x:auto}
+.svnav{border-collapse:separate;border-spacing:6px;margin:16px -6px 0}
+.svnav th{font-size:14px;text-align:left;color:var(--mute);font-weight:700;padding:0 4px;white-space:nowrap}
+.svnav button{min-height:44px;width:100%;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;white-space:nowrap}
+.svnav button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.opt{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.opt button{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600}
+.opt button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.prompt,.guide{margin-top:20px;background:var(--wood);color:var(--cream);border-radius:12px;padding:clamp(18px,3vw,28px)}
+.prompt h3{font-size:clamp(24px,4vw,34px)}
+.prompt p,.guide p{margin:8px 0 0;color:#e6d8c8;max-width:64ch}
+.prompt figure{margin-top:16px;max-width:520px}
+.prompt figcaption span,.prompt .fig text.sn,.guide .fig text.sn{color:#e6d8c8;fill:#e6d8c8}
+.prompt .btn,.guide .btn{background:var(--cream);color:#1b0f0a;border-color:var(--cream)}
+.prompt .btn.hot,.guide .btn.hot{background:#ff6a4d;border-color:#ff6a4d}
+.guide .btn.ghost{background:transparent;color:var(--cream);border-color:#6b4a36}
+.prompt label{display:flex;align-items:center;gap:8px;min-height:44px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
+.veil{height:152px;max-width:520px;display:grid;place-items:center;border:2px dashed #6b4a36;border-radius:8px;color:#e6d8c8;margin-top:16px;text-align:center;padding:0 12px}
+.guide h3{font-size:clamp(26px,4.4vw,38px)}
+.guide .done{color:var(--cream)}
+.guide .done input{accent-color:#ffd03a}
+.gmeta{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px;color:#e6d8c8}
+.gmeta b{color:var(--cream)}
+.bar{height:8px;border-radius:4px;background:#5a3a28;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#ffd03a}
+.gbody{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 24px;align-items:start;margin-top:18px}
+.tag{display:inline-block;margin-top:10px;padding:3px 12px;border-radius:14px;font-weight:700;font-size:15px;background:#5a3a28;color:var(--cream)}
+.tag.click{background:#4fd1e0;color:#1b0f0a}
+.clock{font-size:clamp(52px,9vw,76px);font-weight:800;font-stretch:72%;font-variant-numeric:tabular-nums;line-height:1}
+.clock.paused{color:#bcae9f}
+.guide figure{margin-top:16px;max-width:560px}
+.guide .fig{height:176px}
+.guide figcaption{color:#e6d8c8}
+.nextup{font-size:15px}
+.nextup b{color:var(--cream)}
+details.ref{margin-top:32px;border-top:1px solid var(--line);padding-top:8px}
+details.ref summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:800;font-stretch:72%;font-size:24px}
+.how{background:var(--panel);border-top:1px solid var(--line)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:20px 32px;margin-top:18px}
+.cols h3{margin-bottom:6px}
+.cols p{margin:0;max-width:60ch}
+@media(max-width:900px){.card{grid-template-columns:minmax(0,1fr)}.top .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.mi output{font-size:28px}html{scroll-padding-top:190px}}
+@media(prefers-reduced-motion:reduce){.lights i{transition:none}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div class="wrap">
+    <div>
+      <h1>Thirds to triads</h1>
+      <p>Every chord is thirds stacked. Learn the two thirds, stack them into triads and sevenths, then turn the stack over. Your five-string is tuned in fourths from B to G, so a shape works on any group of neighbouring strings: each one is drawn once, with the strings it can start from.</p>
+      <p>The two thirds run as a guided lesson, one small step at a time. The chord pages list every shape within five frets and two octaves, rising and falling, and you play each shape there and back.</p>
+    </div>
+    <div class="today">
+      <h3>Root of the day</h3>
+      <div class="roots" id="roots"></div>
+      <p class="find" id="find"></p>
+      <div class="sess">
+        <button class="btn" id="sess">Start 12-minute session</button>
+        <output id="phase">2 min warm-up, 8 min new step, 2 min naming notes.</output>
+      </div>
+    </div>
+  </div>
+</header>
+<div class="metro" role="region" aria-label="Metronome">
+  <div class="wrap">
+    <div class="mi"><div class="lights" id="lights"></div><output id="bpm">60</output><span>bpm</span></div>
+    <div class="mc">
+      <button class="btn" id="dn" aria-label="Slower by 5">−5</button>
+      <input type="range" id="rg" min="40" max="160" step="1" aria-label="Tempo">
+      <button class="btn" id="upb" aria-label="Faster by 5">+5</button>
+      <div class="seg" id="bpb" aria-label="Clicks per bar"><span>Bar</span><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button></div>
+      <button class="btn go" id="go">Start</button>
+    </div>
+  </div>
+</div>
+<nav class="steps" id="nav" aria-label="Steps"></nav>
+<main class="band"><div class="wrap" id="main"></div></main>
+<section class="band how">
+  <div class="wrap">
+    <h2>How to practise</h2>
+    <div class="cols">
+      <div><h3>One note per click</h3><p>Say the degree out loud as you play it: "one, three, five". The accented click lands on the first note of each shape, the one with the thick ring.</p></div>
+      <div><h3>The tempo rule</h3><p>Start at 50 to 60. Four clean reps in a row, tap Clean ×4 and the click goes up 5. A slip, go back 5. Clean means in time, no buzz, no hunting for the next note.</p></div>
+      <div><h3>The guided lesson</h3><p>On the two thirds pages the lesson walks you through one shape at a time, first out of time, then with the click, and moves on by itself. Pause it with the button or the space bar; it remembers where you stopped.</p></div>
+      <div><h3>A 12-minute session</h3><p>On the chord pages: two minutes on the last page, eight on the new one, two naming the notes in today's root. You don't need every shape in one go: take a few per session, then let the dealer test you.</p></div>
+      <div><h3>Rising and falling</h3><p>Rising climbs the order as written. Falling keeps the order but drops to each next note below, which gives the wide, open shapes. Either way, play the shape there and back: start on the thick ring, then return.</p></div>
+    </div>
+  </div>
+</section>
+<script>
+{
+const $=s=>document.querySelector(s);
+const LET='CDEFGAB',PC=[0,2,4,5,7,9,11];
+const parse=s=>({l:LET.indexOf(s[0]),a:s.length>1?(s[1]==='♯'?1:-1):0});
+const pcOf=n=>((PC[n.l]+n.a)%12+12)%12;
+const nm=n=>LET[n.l]+(n.a>0?'♯'.repeat(n.a):'♭'.repeat(-n.a));
+const up=(n,st,se)=>{const l=(n.l+st)%7;let a=((pcOf(n)+se-PC[l])%12+12)%12;if(a>6)a-=12;return{l,a}};
+const DEG={'1':[0,0],'3':[2,4],'b3':[2,3],'5':[4,7],'b5':[4,6],'7':[6,11],'b7':[6,10]};
+const SEM=Object.fromEntries(Object.entries(DEG).map(([k,v])=>[k,v[1]]));
+const sp=(r,d)=>nm(up(r,...DEG[d]));
+const lab=d=>d.replace('b','♭');
+const Lb=o=>o.map(lab).join('-');
+const tri=(r,o)=>o.map(d=>sp(r,d)).join(' ');
+const mi=o=>o.map(d=>d==='3'?'b3':d);
+const rev=o=>[...o].reverse();
+const rot=(o,k)=>o.slice(k).concat(o.slice(0,k));
+const ROOTS=['C','G','D','A','E','F','B♭','E♭'];
+const COL={'1':'#ff6a4d','3':'#ffd03a','b3':'#ffd03a','5':'#4fd1e0','b5':'#4fd1e0','7':'#c49bff','b7':'#c49bff'};
+const OFF=[0,5,10,15,20],SN='BEADG',LIM=4,KM=2,OPEN=[11,4,9,2,7];
+const IVN=['','m2','M2','m3','M3','4th','tritone','5th','m6','M6','m7','M7','octave'];
+const ivn=n=>n<=12?IVN[n]:({15:'m10',16:'M10',20:'m13',21:'M13'})[n]||IVN[n-12]+' + 8ve';
+const LONG={3:'minor third',4:'major third',8:'minor sixth',9:'major sixth',15:'minor tenth, an octave plus a minor third',16:'major tenth, an octave plus a major third',20:'minor thirteenth, an octave plus a minor sixth',21:'major thirteenth, an octave plus a major sixth'};
+const Q={M3:{n:'Major third',d:['1','3']},m3:{n:'Minor third',d:['1','b3']},M:{n:'Major',d:['1','3','5']},m:{n:'Minor',d:['1','b3','5']},
+ d7:{n:'Dominant 7',s:'Dom 7',d:['1','3','5','b7']},m7:{n:'Minor 7',s:'m7',d:['1','b3','5','b7']},M7:{n:'Major 7',s:'Maj 7',d:['1','3','5','7']},
+ mM7:{n:'Minor-major 7',s:'m(Maj7)',d:['1','b3','5','7']},h7:{n:'Half-diminished, m7♭5',s:'m7♭5',d:['1','b3','b5','b7']}};
+const SEV=['d7','m7','M7','mM7','h7'],INV=['Root position','1st inversion','2nd inversion','3rd inversion'],INS=['Root','1st inv','2nd inv','3rd inv'];
+const MODES=[{k:'up',t:'Up',dir:1,f:o=>o,x:'each note higher than the last'},{k:'rev',t:'Reversed, coming down',dir:-1,f:rev,x:'the same notes back down from the top'},{k:'fall',t:'Falling, same order',dir:-1,f:o=>o,x:'each note lower than the last'}];
+/* every shape within LIM+1 frets; moves up to two octaves; deduped across string sets (all strings a fourth apart) */
+const span=sh=>{const f=sh.map(n=>n[1]);return Math.max(...f)-Math.min(...f)};
+const prange=sh=>{const p=sh.map(n=>OFF[n[0]]+n[1]);return Math.max(...p)-Math.min(...p)};
+const MEMO=new Map();
+const shapes=(o,dir,lim=LIM)=>{const key=o.join()+dir+':'+lim;if(MEMO.has(key))return MEMO.get(key);const seen=new Map();
+ const rec=(sh,p)=>{if(sh.length===o.length){const m=Math.min(...sh.map(n=>n[0])),nz=sh.map(([s,f,d])=>[s-m,f,d]),k=nz.map(n=>n[0]+':'+n[1]).join(' ');if(!seen.has(k))seen.set(k,nz);return}
+  const d=o[sh.length],raw=((SEM[d]-SEM[sh[sh.length-1][2]])%12+12)%12,mv=dir>0?raw:raw-12;
+  for(let k=0;k<KM;k++){const q=p+mv+dir*12*k;for(let s=0;s<5;s++){const f=q-OFF[s],fs=sh.map(n=>n[1]).concat(f);if(Math.max(...fs)-Math.min(...fs)<=lim)rec(sh.concat([[s,f,d]]),q)}}};
+ for(let s0=0;s0<5;s0++)rec([[s0,0,o[0]]],OFF[s0]);
+ const out=[...seen.values()].sort((a,b)=>span(a)-span(b)||prange(a)-prange(b));MEMO.set(key,out);return out};
+const wOf=sh=>Math.max(...sh.map(n=>n[0]));
+const place=(sh,L)=>sh.map(([s,f,d])=>[s+L,f,d]);
+const lows=sh=>[...SN].slice(0,5-wOf(sh));
+const moves=sh=>{const p=sh.map(([s,f])=>OFF[s]+f);return p.slice(1).map((q,k)=>`${ivn(Math.abs(q-p[k]))} ${q>p[k]?'up':'down'}`).join(', ')};
+const gaps=o=>o.slice(1).map((d,k)=>IVN[((SEM[d]-SEM[o[k]])%12+12)%12]).join(', ');
+const DR3=['Rising: start on the thick ring, play up the order, then straight back down. One note per click, accent on the first. Four clean reps, then the next shape.','Falling: start on the thick ring and drop to each next note below, then climb back. These are the wide, open shapes.','Alternate major and minor from the same root.','Say the degrees as you play, then the note names in today\'s root.'];
+const STEPS=[
+ {k:'iv',q:'M3',t:'Major third',p:'Major 3rd',bpm:60,bpb:2,goal:'Four semitones. Every place to find the 3 around a root within five frets, up to two octaves away: first with the 3 above the 1, then with the 3 below it.',
+  dr:['3 above: play 1 up to 3, then 3 down to 1, one note per click. Four clean reps per shape.','3 below: play 1 down to 3, then 3 up to 1.','Pick a 1 anywhere on the neck and find every 3 around it, above and below, without looking at the page.','Last reps with your eyes off the neck, saying the note names.']},
+ {k:'iv',q:'m3',t:'Minor third',p:'Minor 3rd',bpm:60,bpb:2,goal:'Three semitones. Every place to find the ♭3 around a root within five frets, up to two octaves away: first with the ♭3 above the 1, then with the ♭3 below it.',
+  dr:['♭3 above: play 1 up to ♭3, then ♭3 down to 1, one note per click. Four clean reps per shape.','♭3 below: play 1 down to ♭3, then ♭3 up to 1.','Pick a 1 anywhere on the neck and find every ♭3 around it, above and below, without looking at the page.','Contrast: play a major third shape, then the minor one from the same root.']},
+ {k:'tri',inv:0,t:'Root position: 1-3-5',p:'1-3-5',bpm:60,bpb:3,goal:'Major is a major third with a minor third on top. Minor is a minor third with a major third on top.',dr:DR3},
+ {k:'tri',inv:1,t:'First inversion: 3-5-1',p:'3-5-1',bpm:60,bpb:3,goal:'Move the 1 to the top, so the 3 is the lowest note. Major is a minor third then a fourth; minor is a major third then a fourth.',dr:DR3},
+ {k:'tri',inv:2,t:'Second inversion: 5-1-3',p:'5-1-3',bpm:60,bpb:3,goal:'Move the 3 to the top as well, so the 5 is the lowest note. Major is a fourth then a major third; minor is a fourth then a minor third.',dr:DR3},
+ {k:'fix',t:'Climb: one chord, three shapes',p:'Climb',bpm:50,bpb:3,
+  goal:'All three shapes of one triad on the E, A and D strings, climbing the neck.',
+  figs:[{c:'Major: root position, 1st inversion, 2nd inversion',o:'Each shape up, then down, then on to the next',s:[[[1,0,'1'],[2,-1,'3'],[3,-3,'5']],[[1,4,'3'],[2,2,'5'],[3,2,'1']],[[1,7,'5'],[2,7,'1'],[3,6,'3']]]},
+        {c:'Minor: root position, 1st inversion, 2nd inversion',o:'Same route, with ♭3',s:[[[1,0,'1'],[2,-2,'b3'],[3,-3,'5']],[[1,3,'b3'],[2,2,'5'],[3,2,'1']],[[1,7,'5'],[2,7,'1'],[3,5,'b3']]]}],
+  dr:['Play each shape up and down: 1-3-5 5-3-1, then 3-5-1 1-5-3, then 5-1-3 3-1-5.','Move up the neck shape by shape, then come back down the same way.','Then the minor triad on the same route.','Say the degree on every note. Last run with today\'s note names instead.'],
+  say:r=>`Major: <b>${tri(r,['1','3','5'])}</b>, <b>${tri(r,['3','5','1'])}</b>, <b>${tri(r,['5','1','3'])}</b>. Minor: <b>${tri(r,mi(['1','3','5']))}</b>, <b>${tri(r,mi(['3','5','1']))}</b>, <b>${tri(r,mi(['5','1','3']))}</b>.`},
+ {k:'fix',t:'Voice leading: I, IV, V, I',p:'Voice leading',bpm:50,bpb:3,
+  goal:'Join chords with the nearest shape, so each note moves a fret or two. This is what the inversions are for.',
+  figs:[{c:r=>`I, ${nm(r)}`,o:'Root position',s:[[[1,0,'1'],[2,-1,'3'],[3,-3,'5']]],rg:[-3,0]},{c:r=>`IV, ${nm(up(r,3,5))}`,o:'2nd inversion',s:[[[1,0,'5'],[2,0,'1'],[3,-1,'3']]],rg:[-3,0]},{c:r=>`V, ${nm(up(r,4,7))}`,o:'1st inversion',s:[[[1,-1,'3'],[2,-3,'5'],[3,-3,'1']]],rg:[-3,0]},{c:r=>`I, ${nm(r)}`,o:'Root position',s:[[[1,0,'1'],[2,-1,'3'],[3,-3,'5']]],rg:[-3,0]}],
+  dr:['Play each chord up once, three clicks, then the next: I, IV, V, I. All four sit in the same four frets.','From I to IV the bottom note stays put. From V to I the top note stays put.','Play only the top notes through the four chords, then only the middle notes. Each line is a small tune.','Then go on to the sevenths.'],
+  say:r=>{const IV=up(r,3,5),V=up(r,4,7);return `<b>${nm(r)}</b> (${tri(r,['1','3','5'])}), <b>${nm(IV)}</b> (${tri(IV,['5','1','3'])}), <b>${nm(V)}</b> (${tri(V,['3','5','1'])}), home to <b>${nm(r)}</b>.`}},
+ {k:'sev',t:'Sevenths',p:'Sevenths',bpm:50,bpb:4,dr:['Rising: start on the thick ring, play up the order, then straight back down. One note per click, four clicks a bar.','Falling: start on the thick ring and drop to each next note below, then climb back.','Four clean reps per shape, then the next.','Say the degrees as you play, then the note names in today\'s root.']},
+ {k:'dl',t:'Shape dealer',p:'Dealer',bpm:50,bpb:4}
+];
+const SI=STEPS.findIndex(s=>s.k==='sev');
+/* pages: every step, with sevenths expanded to type x inversion */
+const PAGES=[];STEPS.forEach((s,i)=>{if(s.k==='sev')SEV.forEach(t=>[0,1,2,3].forEach(k=>PAGES.push({i,t,k})));else PAGES.push({i})});
+const pkey=p=>p.t?`s-${p.t}-${p.k}`:String(p.i);
+const plabel=p=>p.t?`${Q[p.t].s} ${INS[p.k].toLowerCase()}`:STEPS[p.i].p;
+const KEY='bass-thirds-v1';
+let st={step:0,root:'C',done:{},best:{},sv:{t:'d7',k:0},dl:{cur:null,hide:true,show:false,inc:{iv:true,tri:true,sev:true}},g:{},gt:30};
+try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');delete o.ex;if(o.dl&&!o.dl.inc)o.dl.inc=st.dl.inc;if(o.dl&&o.dl.cur&&!o.dl.cur.seq)o.dl.cur=null;Object.assign(st,o)}catch(e){}
+if(st.step>=STEPS.length)st.step=0;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const cur=()=>STEPS[st.step].k==='sev'?{i:st.step,t:st.sv.t,k:st.sv.k}:{i:st.step};
+const fromHash=()=>{let m=location.hash.match(/^#step-(\d+)$/);if(m&&+m[1]>=1&&+m[1]<=STEPS.length){st.step=+m[1]-1;return true}
+ m=location.hash.match(/^#sev-(\w+)-(\d)$/);if(m&&Q[m[1]]&&SEV.includes(m[1])&&+m[2]<4){st.step=SI;st.sv={t:m[1],k:+m[2]};return true}return false};
+fromHash();
+/* fretboard drawing; nm puts note names on the dots, fn numbers the frets under the board */
+const SPEC=new Map();let uid=0;
+const draw=el=>{
+ const f=SPEC.get(el);if(!f)return;const W=el.clientWidth,H=el.clientHeight;if(!W)return;
+ const all=f.s.flat();let mn=Math.min(...all.map(n=>n[1])),mx=Math.max(...all.map(n=>n[1]));
+ if(f.rg){mn=f.rg[0];mx=f.rg[1]}
+ const n=mx-mn+3,L=26,FW=Math.max(18,Math.min(56,(W-L-6)/n)),bw=n*FW,ox=Math.max(0,(W-L-bw)/2);
+ const T=20,G=28,x0=ox+L,X=fr=>x0+(fr-mn+1.5)*FW,Y=s=>T+(4-s)*G,r=Math.min(12.5,FW/2-1.5),id='m'+(++uid);
+ let o=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${f.label||'fretboard shape'}"><defs><marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker></defs>`;
+ o+=`<rect x="${x0}" y="${T-12}" width="${bw}" height="${4*G+24}" rx="6" fill="#3a2418" stroke="#5a3a28"/>`;
+ for(let k=1;k<n;k++)o+=`<line x1="${x0+k*FW}" x2="${x0+k*FW}" y1="${T-12}" y2="${T+4*G+12}" stroke="#a89f94" stroke-width="2.5"/>`;
+ [...SN].forEach((c,s)=>{o+=`<line x1="${x0}" x2="${x0+bw}" y1="${Y(s)}" y2="${Y(s)}" stroke="#d9d3ca" stroke-width="${1+(4-s)*.5}"/><text class="sn" x="${x0-9}" y="${Y(s)+4.5}" text-anchor="end">${c}</text>`});
+ if(f.fn!=null)for(let k=0;k<n;k++){const a=f.fn+mn-1+k;if(a>=0)o+=`<text class="sn" x="${x0+(k+.5)*FW}" y="${T+4*G+30}" text-anchor="middle">${a}</text>`}
+ if(!f.np)f.s.forEach(g=>{
+  const p=g.map(([s,fr])=>[X(fr),Y(s)]);const a=p[p.length-2],b=p[p.length-1];const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1;
+  if(!f.na)p[p.length-1]=[b[0]-dx/d*(r+4),b[1]-dy/d*(r+4)];
+  o+=`<polyline points="${p.map(q=>q.join(',')).join(' ')}" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2.5" stroke-linejoin="round" ${f.na?'':`marker-end="url(#${id})"`}/>`;
+ });
+ f.s.forEach(g=>g.forEach(([s,fr,dg],i)=>{const t=f.nm?.[dg]||lab(dg);
+  o+=`<circle cx="${X(fr)}" cy="${Y(s)}" r="${r}" fill="${COL[dg]}" stroke="#1b0f0a" stroke-width="${(f.np?dg==='1':!i)?3:1.5}"/><text x="${X(fr)}" y="${Y(s)+4.5}" text-anchor="middle" font-size="${r>11&&t.length<2?13:11.5}" font-weight="800" fill="#1b0f0a">${t}</text>`;
+ }));
+ el.innerHTML=o+'</svg>';
+};
+const ro=new ResizeObserver(es=>es.forEach(e=>draw(e.target)));
+let FIGS=[];
+const fig=(spec,cap,sub,wide)=>{FIGS.push(spec);return `<figure class="${wide?'wide':''}"><div class="fig" data-x="${FIGS.length-1}"></div><figcaption><b>${cap}</b><span>${sub}</span></figcaption></figure>`};
+const tight=(seq,dir)=>{let lim=LIM,list=shapes(seq,dir,lim);while(!list.length&&lim<12){lim+=2;list=shapes(seq,dir,lim)}return{list,lim}};
+/* chord pages: rising and falling, each shape played there and back */
+const SIDES=[{dir:1,t:'Rising',x:'each note higher than the last, then straight back down'},{dir:-1,t:'Falling',x:'each note lower than the last, then straight back up'}];
+const side=(o,m,r)=>{const {list,lim}=tight(o,m.dir),back=rev(o);
+ const note=lim>LIM?` None fit in five frets, so these are the tightest, within ${lim+1} frets, with a shift.`:'';
+ return `<section class="sec"><h3>${m.t}: ${Lb(o)}, then back ${Lb(back)}</h3><p class="count">${list.length} shape${list.length===1?'':'s'}, ${m.x}.${note} In ${nm(r)}: ${tri(r,o)}, then ${tri(r,back)}.</p><div class="figs">${list.map((sh,k)=>fig({na:1,s:[place(sh,wOf(sh)<=3?1:0)]},`${k+1}. ${moves(sh)}`,`Lowest string: ${lows(sh).join(', ')}`,span(sh)>5)).join('')}</div></section>`};
+const legend=(sev,iv)=>`<div class="legend"><span><i style="background:${COL['1']}"></i>1, the root</span><span><i style="background:${COL['3']}"></i>3 or ♭3</span>${iv?'':`<span><i style="background:${COL['5']}"></i>5${sev?' or ♭5':''}</span>`}${sev?`<span><i style="background:${COL['7']}"></i>7 or ♭7</span>`:''}<span>${iv?'Thick ring: the root. Play each shape both ways':'Thick ring: start here. Play each shape there and back'}</span></div>`;
+/* thirds: one section per side of the root, each shape played both ways */
+const ivSection=(q,dir,r)=>{const t=Q[q].d[1],list=[...shapes(['1',t],dir)].sort((a,b)=>prange(a)-prange(b)||span(a)-span(b)),T=lab(t),R=nm(r),N=sp(r,t);
+ return `<section class="sec"><h3>${T} ${dir>0?'above':'below'} the 1</h3><p class="count">${list.length} shapes. Play 1 ${dir>0?'up':'down'} to ${T}, then ${T} ${dir>0?'down':'up'} to 1. In ${R}: ${R} ${dir>0?'up':'down'} to ${N}, then back.</p><div class="figs">${list.map((sh,k)=>{const d=Math.abs(OFF[sh[1][0]]+sh[1][1]-OFF[sh[0][0]]-sh[0][1]);return fig({np:1,s:[place(sh,wOf(sh)<=3?1:0)]},`${k+1}. ${T} is a ${ivn(d)} ${dir>0?'above':'below'}`,`Lowest string: ${lows(sh).join(', ')}`)}).join('')}</div></section>`};
+/* render */
+const root=()=>parse(st.root);
+const ord=n=>n+(n%10===1&&n!==11?'st':n%10===2&&n!==12?'nd':n%10===3&&n!==13?'rd':'th');
+/* guided lesson for the thirds: warm-up, then round 1 from the root to the third and round 2 from the third to the root.
+   Each shape ascending, then descending, each first out of time and then with the click; then shapes combined. Every step runs for a set time. */
+const semis=sh=>Math.abs(OFF[sh[1][0]]+sh[1][1]-OFF[sh[0][0]]-sh[0][1]);
+const gList=seq=>[...shapes(seq,1)].sort((a,b)=>prange(a)-prange(b)||span(a)-span(b));
+const lowL=sh=>wOf(sh)<=3?1:0;
+const anchor=(gs,r)=>{const [s,f,d]=gs[0][0],pc=pcOf(up(r,...DEG[d])),mnR=Math.min(...gs.flat().map(n=>n[1]));const mxR=Math.max(...gs.flat().map(n=>n[1]));let fn=((pc-OPEN[s])%12+12)%12-f;while(fn+mnR<1)fn+=12;if(fn+mxR>12&&fn-12+mnR>=0)fn-=12;return fn};
+const an=n=>/^[AEF]/.test(n)?'an':'a';
+const at=(n,fn,nmap)=>`${nmap[n[2]]} at the ${ord(fn+n[1])} fret of the ${SN[n[0]]} string`;
+const gSteps=(q,r)=>{
+ const T=Q[q].d[1],R=nm(r),N=sp(r,T),s3=SEM[T],th=q==='M3'?'major third':'minor third',base=st.gt||30,nmap={'1':R,[T]:N},out=[];
+ out.push(q==='M3'?{k:'warm',ph:'Warm-up',t:`Find ${R} everywhere`,dur:120,x:`Find ${R} on every string, from the low B to the G, within the first twelve frets. Play each one and say "${R}". Then come back down.`}
+  :{k:'warm',ph:'Warm-up',t:'Major thirds, from the last lesson',dur:120,x:`From ${R}, play each major third shape you know there and back, saying "${R}, ${sp(r,'3')}". Out of time.`});
+ [['1',T],[T,'1']].forEach((seq,c)=>{
+  const list=gList(seq),lo=nmap[seq[0]],hi=nmap[seq[1]],ph=c?`Round 2: ${th} to root`:`Round 1: root to ${th}`;
+  if(c){const iv=12-s3,tr=[...shapes(['1',T,'1'],1)].sort((a,b)=>prange(a)-prange(b)||span(a)-span(b))[0];
+   const st0={k:'read',ph,t:`Turned over, the ${th} is a ${LONG[iv]}`,dur:Math.max(40,base),
+    x:`Now start on ${N} and go up to ${R}. They are the same two notes, but read upward from ${N} they make a ${LONG[iv]}, ${iv} semitones. A ${th} (${s3}) and a ${LONG[iv]} (${iv}) add up to an octave (12): each is the other turned over. So the shapes with the ${lab(T)} below the root are the ${LONG[iv]} shapes.`};
+   if(tr){const g=place(tr,lowL(tr));st0.f={s:[g],nm:nmap,fn:anchor([g],r)};st0.cap=`${R} up to ${N}, a ${th}. Then ${N} up to ${R}, a ${LONG[iv]}. Together, an octave.`}
+   out.push(st0)}
+  list.forEach((sh,k)=>{const g=place(sh,lowL(sh)),fn=anchor([g],r),iv=LONG[semis(sh)];
+   [1,-1].forEach(d=>{const gg=d>0?g:rev(g),a=d>0?lo:hi,b=d>0?hi:lo;
+    [0,1].forEach(clk=>out.push({k:'one',ph,clk,dur:base,t:`Shape ${k+1} ${d>0?'ascending':'descending'}`,f:{s:[gg],nm:nmap,fn},
+     x:`${a} ${d>0?'up':'down'} to ${b}: a ${iv}. Start on ${at(gg[0],fn,nmap)}. `+(clk?`Now with the click: one note per click, the accent on ${a}.`:`Out of time: play ${a}, then ${b}, lift, and again. Say the names until your hand finds it without the page.`)}))})});
+  const combos=[];for(let k=0;k+1<list.length;k++)combos.push([k,k+1]);if(list.length>2)combos.push(list.map((_,k)=>k));
+  combos.forEach(cb=>{const L=Math.min(...cb.map(k=>lowL(list[k]))),gs=cb.map(k=>place(list[k],L)),fn=anchor(gs,r);
+   const nmc=cb.length===2?`Shapes ${cb[0]+1} and ${cb[1]+1}`:cb.length===3?'Shapes 1, 2 and 3':`All ${cb.length} shapes`;
+   const cap=cb.map((k,j)=>`Shape ${k+1}: ${hi} at the ${ord(fn+gs[j][1][1])} fret of ${SN[gs[j][1][0]]}`).join(' · ');
+   [0,1].forEach(clk=>out.push({k:'combo',ph,clk,dur:Math.round(base*1.5),t:nmc,f:{s:gs,nm:nmap,fn,na:1},cap,
+    x:`From the same ${lo}, at the ${ord(fn+gs[0][0][1])} fret of the ${SN[gs[0][0][0]]} string: ${cb.map(k=>`shape ${k+1} up to ${hi} and back`).join(', then ')}. Keep going round. `+(clk?`With the click: one note per click.`:`Out of time: no rush on the jump between shapes.`)}))});
+ });
+ out.push({k:'names',ph:'Last step',t:'Say the notes',dur:120,x:`Pick ${an(R)} ${R} anywhere on the neck, without the page. Find every ${N} around it, above and below, and play each there and back, saying the names.`});
+ return out};
+let G=null,gEl=null,gDone=null;
+const gq=()=>STEPS[st.step].q;
+const gL=()=>gSteps(G.q,root());
+const gPaint=()=>{if(!G)return;const L=gL(),s=L[G.i],lf=Math.max(0,G.left/1000),tot=L.reduce((a,x)=>a+x.dur,0),rem=L.slice(G.i+1).reduce((a,x)=>a+x.dur,0)+lf;
+ const c=$('#gclock');if(c){c.textContent=fmt(Math.ceil(lf));c.classList.toggle('paused',G.paused)}
+ const b=$('#gbar');if(b)b.style.width=`${(100*(tot-rem)/tot).toFixed(1)}%`;
+ const l=$('#gleft');if(l)l.textContent=`about ${Math.max(1,Math.round(rem/60))} min left`};
+const metroFor=s=>{if(s.clk&&!G.paused){if(!tm){bpb=2;bt=0;lights();start()}}else if(tm)stop()};
+const gGo=i=>{const L=gL();if(i>=L.length){gEnd(true);return}G.i=Math.max(0,i);st.g[G.q]=G.i;save();G.left=L[G.i].dur*1000;G.last=Date.now();metroFor(L[G.i]);renderGuide()};
+const gTick=()=>{if(!G||G.paused)return;const now=Date.now();G.left-=now-G.last;G.last=now;if(G.left<=0){chime();gGo(G.i+1);return}gPaint()};
+const gStart=i=>{audio();clearInterval(G?.iv);gDone=null;const S=STEPS[st.step],pk=pkey(cur());setBpm(st.best[pk]?st.best[pk]-5:S.bpm);bpb=S.bpb;bt=0;lights();
+ G={q:gq(),i,left:0,paused:false,last:Date.now(),iv:setInterval(gTick,200)};gGo(i)};
+const gPause=()=>{if(!G)return;G.paused=!G.paused;G.last=Date.now();metroFor(gL()[G.i]);renderGuide()};
+const gEnd=done=>{if(!G)return;clearInterval(G.iv);if(tm)stop();if(done){delete st.g[G.q];gDone=G.q}G=null;save();renderGuide()};
+const renderGuide=()=>{const el=$('#gd');if(gEl){ro.unobserve(gEl);SPEC.delete(gEl);gEl=null}if(!el)return;
+ const q=gq(),r=root(),L=gSteps(q,r),tot=L.reduce((a,x)=>a+x.dur,0),th=q==='M3'?'major third':'minor third';
+ if(!G||G.q!==q){const was=st.g[q];
+  el.innerHTML=`<div class="guide"><h3>${gDone===q?'Lesson done':'Guided lesson'}</h3>
+   <p>${gDone===q?`Well played. If the ${th} feels solid in ${nm(r)}, mark the page done. Tomorrow, try it from a new root.`:`${L.length} small steps, about ${Math.round(tot/60)} minutes. A warm-up, then round 1 from the root to the ${th} and round 2 from the ${th} back to the root. Each shape comes first out of time, then with the click, then the shapes are combined. Each step runs for a set time and the lesson moves on by itself; pause whenever you need to, and it remembers where you stopped.`}</p>
+   <div class="acts"><div class="seg" role="group" aria-label="Time per step"><span>Step time</span>${[20,30,45].map(n=>`<button data-gt="${n}" class="${n===st.gt?'on':''}" aria-pressed="${n===st.gt}">${n}s</button>`).join('')}</div></div>
+   <div class="acts">${was!=null?`<button class="btn hot" data-g="resume">Resume at step ${was+1} of ${L.length}</button><button class="btn ghost" data-g="restart">Start over</button>`:`<button class="btn hot" data-g="start">${gDone===q?'Start again':'Start the lesson'}</button>`}</div>
+   <label class="done"><input type="checkbox" id="done" ${st.done[pkey(cur())]?'checked':''}>The ${th} feels solid, mark the page done</label></div>`;return}
+ const s=L[G.i],nx=L[G.i+1],drill=s.k==='one'||s.k==='combo';
+ el.innerHTML=`<div class="guide">
+  <div class="gmeta"><span>Step <b>${G.i+1}</b> of ${L.length}</span><span>${s.ph}</span><span id="gleft"></span></div>
+  <div class="bar"><i id="gbar"></i></div>
+  <div class="gbody"><div aria-live="polite"><h3>${s.t}</h3>${drill?`<span class="tag ${s.clk?'click':''}">${s.clk?'With the click':'Out of time'}</span>`:''}<p>${s.x}</p></div><div class="clock" id="gclock" aria-hidden="true"></div></div>
+  ${s.f?`<figure><div class="fig" id="gfig"></div>${s.cap?`<figcaption>${s.cap}</figcaption>`:''}</figure>`:''}
+  <div class="acts"><button class="btn hot" data-g="pause">${G.paused?'Resume':'Pause'}</button><button class="btn ghost" data-g="back" ${G.i?'':'disabled'}>← Back</button><button class="btn ghost" data-g="skip">Skip →</button><button class="btn ghost" data-g="stop">Stop</button></div>
+  <p class="nextup">${nx?`Next: <b>${nx.t}</b>${nx.k==='one'||nx.k==='combo'?(nx.clk?', with the click':', out of time'):''}`:'Next: the end of the lesson'}</p>
+ </div>`;
+ if(s.f){gEl=$('#gfig');SPEC.set(gEl,s.f);ro.observe(gEl)}
+ gPaint()};
+const gAct=a=>{const q=gq();
+ if(a==='start'||a==='restart'){delete st.g[q];gStart(0)}
+ else if(a==='resume')gStart(st.g[q]||0);
+ else if(a==='pause')gPause();
+ else if(a==='back')gGo(G.i-1);
+ else if(a==='skip')gGo(G.i+1);
+ else if(a==='stop')gEnd(false)};
+const renderTop=()=>{
+ $('#roots').innerHTML=ROOTS.map(x=>`<button class="chip ${x===st.root?'on':''}" data-r="${x}" aria-pressed="${x===st.root}">${x}</button>`).join('');
+ const r=root(),fr=o=>((pcOf(r)-o)%12+12)%12||12;
+ $('#find').textContent=`${nm(r)} major is ${tri(r,['1','3','5'])}, minor is ${tri(r,['1','b3','5'])}. Find ${nm(r)} at the ${ord(fr(4))} fret on E, ${ord(fr(9))} on A, ${ord(fr(11))} on B.`;
+ const gd=STEPS[st.step].k==='iv';$('#sess').hidden=gd;
+ if(gd){if(sx)endS();$('#phase').textContent='This page runs as a guided lesson below.'}else if(!sx&&$('#phase').textContent.startsWith('This page'))$('#phase').textContent='2 min warm-up, 8 min new step, 2 min naming notes.';
+};
+const renderNav=()=>{
+ const sd=SEV.reduce((a,t)=>a+[0,1,2,3].filter(k=>st.done[`s-${t}-${k}`]).length,0);
+ $('#nav').innerHTML=STEPS.map((s,i)=>{const tick=s.k==='sev'?(sd?` <span class="ok">${sd}/20</span>`:''):st.done[i]?'<span class="ok">✓</span> ':'';return `<button class="pill ${i===st.step?'on':''}" data-i="${i}" aria-current="${i===st.step?'step':'false'}">${s.k==='sev'?'':tick}${i+1}. ${s.p}${s.k==='sev'?tick:''}</button>`}).join('');
+ $('#nav .on')?.scrollIntoView({block:'nearest',inline:'nearest'});
+};
+const panel=(dr,say,S,pk,nd)=>{const b=st.best[pk];return `<div class="card"><div class="drills"><h3>Drills</h3><ol>${dr.map(d=>`<li>${d}</li>`).join('')}</ol></div>
+ <div class="drills"><p class="say">${say}</p><div class="tempo"><p>Start at <b>${S.bpm} bpm</b>, ${S.bpb} clicks a bar. Best clean so far: <b>${b?b+' bpm':'none yet'}</b>.</p><button class="btn" id="load">Load tempo</button><button class="btn hot" id="clean">Clean ×4: +5</button></div>
+ ${nd?'':`<label class="done"><input type="checkbox" id="done" ${st.done[pk]?'checked':''}>Page feels easy, mark it done</label>`}</div></div>`};
+const sayO=(r,o,pre)=>`${pre||''}<b>${tri(r,o)}</b>, then back <b>${tri(r,rev(o))}</b>.`;
+const POOL=()=>{const f=[],inc=st.dl.inc;if(inc.iv)f.push(['M3','m3'].map(q=>({q,k:0})));if(inc.tri)f.push(['M','m'].flatMap(q=>[0,1,2].map(k=>({q,k}))));if(inc.sev)f.push(SEV.flatMap(q=>[0,1,2,3].map(k=>({q,k}))));return f};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const deal=()=>{const f=POOL();if(!f.length){st.dl.cur=null;return}const it=pick(pick(f)),d=Q[it.q].d,m=MODES[Math.floor(Math.random()*3)];
+ const [seq,dir]=d.length===2?[pick([d,rev(d)]),pick([1,-1])]:[m.f(rot(d,it.k)),m.dir];
+ const sh=pick(tight(seq,dir).list),L=Math.floor(Math.random()*(5-wOf(sh)));
+ st.dl.cur={q:it.q,k:it.k,seq,dir,sh:place(sh,L)};st.dl.show=!st.dl.hide};
+const renderStep=()=>{
+ const p=cur(),S=STEPS[p.i],r=root(),pk=pkey(p);
+ SPEC.forEach((v,el)=>ro.unobserve(el));SPEC.clear();gEl=null;FIGS=[];
+ let h='';
+ if(S.k==='iv'){const N=sp(r,Q[S.q].d[1]);
+  h=`<h2>${S.t}</h2><p class="goal">${S.goal}</p><div id="gd"></div><details class="ref"><summary>Every shape on one page</summary>${panel(S.dr,`In ${nm(r)}: the ${lab(Q[S.q].d[1])} is <b>${N}</b>. Play <b>${nm(r)}</b> up to <b>${N}</b> and back, then <b>${nm(r)}</b> down to <b>${N}</b> and back.`,S,pk,1)}${legend(0,1)}${ivSection(S.q,1,r)}${ivSection(S.q,-1,r)}</details>`}
+ else if(S.k==='tri'){
+  h=`<h2>${S.t}</h2><p class="goal">${S.goal}</p>${panel(S.dr,`In ${nm(r)} major: ${sayO(r,rot(Q.M.d,S.inv))} Minor: ${sayO(r,rot(Q.m.d,S.inv))}`,S,pk)}${legend()}`+
+   ['M','m'].map(q=>`<h3 class="grp">${Q[q].n}</h3>${SIDES.map(m=>side(rot(Q[q].d,S.inv),m,r)).join('')}`).join('')}
+ else if(S.k==='fix'){
+  h=`<h2>${S.t}</h2><p class="goal">${S.goal}</p>${panel(S.dr,`In ${nm(r)}: ${S.say(r)}`,S,pk)}${legend()}<div class="figs" style="margin-top:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,${S.figs.length>2?230:460}px),1fr))">${S.figs.map(f=>fig(f,typeof f.c==='function'?f.c(r):f.c,f.o)).join('')}</div>`}
+ else if(S.k==='sev'){const q=Q[p.t],o=rot(q.d,p.k);
+  const nav=`<div class="scroll"><table class="svnav"><thead><tr><th></th>${INS.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${SEV.map(t=>`<tr><th>${Q[t].s}</th>${[0,1,2,3].map(k=>`<td><button data-sv="${t}-${k}" class="${t===p.t&&k===p.k?'on':''}">${st.done[`s-${t}-${k}`]?'<span class="ok">✓</span> ':''}${Lb(rot(Q[t].d,k))}</button></td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  h=`<h2>${q.n}, ${INV[p.k].toLowerCase()}</h2><p class="goal">${Lb(o)}. Rising, the gaps are ${gaps(o)}. In ${nm(r)}: ${tri(r,q.d)}.</p>${nav}${panel(S.dr,sayO(r,o,`In ${nm(r)}: `),S,pk)}${legend(1)}${SIDES.map(m=>side(o,m,r)).join('')}`}
+ else{
+  if(!st.dl.cur)deal();const c=st.dl.cur,inc=st.dl.inc;
+  const tg=(k,t)=>`<button data-inc="${k}" class="${inc[k]?'on':''}" aria-pressed="${!!inc[k]}">${t}</button>`;
+  let box='<p>Pick at least one family to deal from.</p>';
+  if(c){const seq=c.seq,m={dir:c.dir},fam=c.q.length>1&&c.q[1]==='3'?'':c.q==='M'||c.q==='m'?' triad':'';
+   if(st.dl.show)FIGS.push({s:[c.sh]});
+   box=`<h3>${Q[c.q].n}${fam}${Q[c.q].d.length>2?', '+INV[c.k].toLowerCase():''}: ${Lb(seq)}, ${m.dir>0?'rising':'falling'}, starting on the ${SN[c.sh[0][0]]} string</h3><p>In ${nm(r)}: ${tri(r,seq)}. Moves: ${moves(c.sh)}.</p>
+   ${st.dl.show?`<figure><div class="fig" data-x="0"></div></figure>`:'<div class="veil">Find it on the neck first, then show the shape.</div>'}
+   <div class="acts"><button class="btn hot" id="deal">Deal next</button><button class="btn" id="show">${st.dl.show?'Hide shape':'Show shape'}</button><label><input type="checkbox" id="hide" ${st.dl.hide?'checked':''}>Hide each new shape until I ask</label></div>`}
+  h=`<h2>Shape dealer</h2><p class="goal">Deal a random shape from the pages, find it on the neck yourself, then show it to check. Play it with the click, then deal again.</p>
+  <div class="opt">${tg('iv','Thirds')}${tg('tri','Triads')}${tg('sev','Sevenths')}</div><div class="prompt">${box}</div>${panel(['Read the prompt, find the first note on the named string.','Find the rest by the moves, then play it four times with the click.','Show the shape and check. Wrong? Play the right one four times.','Deal again.'],`Today's root is ${nm(r)}.`,S,pk)}`}
+ const i=PAGES.findIndex(x=>pkey(x)===pk),pv=PAGES[i-1],nx=PAGES[i+1];
+ $('#main').innerHTML=h+`<div class="pn"><button class="btn" id="prev" ${pv?'':'disabled'}>← ${pv?plabel(pv):'Start'}</button><button class="btn" id="next" ${nx?'':'disabled'}>${nx?plabel(nx):'End'} →</button></div>`;
+ document.querySelectorAll('#main .fig[data-x]').forEach(el=>{SPEC.set(el,FIGS[+el.dataset.x]);ro.observe(el)});
+ if(S.k==='iv')renderGuide();
+};
+const render=()=>{renderTop();renderNav();renderStep();save()};
+const hashOf=p=>p.t?`#sev-${p.t}-${p.k}`:`#step-${p.i+1}`;
+const goPage=p=>{if(G)gEnd(false);st.step=p.i;if(p.t)st.sv={t:p.t,k:p.k};const hh=hashOf(cur());if(location.hash!==hh)history.replaceState(null,'',hh);render();scrollTo({top:$('#nav').offsetTop-60})};
+/* metronome */
+let ac=null,tm=null,nx=0,bt=0,bpm=STEPS[st.step].bpm,bpb=STEPS[st.step].bpb;
+const lights=()=>{$('#lights').innerHTML=Array.from({length:bpb},(_,k)=>`<i class="${k?'':'a'}"></i>`).join('');document.querySelectorAll('#bpb button').forEach(b=>b.classList.toggle('on',+b.dataset.n===bpb))};
+const setBpm=v=>{bpm=Math.max(40,Math.min(160,Math.round(v)));$('#bpm').textContent=bpm;$('#rg').value=bpm};
+const click=(t,acc,fq)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=fq||(acc?1600:1000);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(acc?.7:.4,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+.06);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.07)};
+const flash=k=>{document.querySelectorAll('#lights i').forEach((l,j)=>l.classList.toggle('on',j===k))};
+const sched=()=>{while(nx<ac.currentTime+.1){const k=bt%bpb;click(nx,k===0);setTimeout(()=>flash(k),Math.max(0,(nx-ac.currentTime)*1000));nx+=60/bpm;bt++}};
+const audio=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();return true}catch(e){return false}};
+const stop=()=>{clearInterval(tm);tm=null;$('#go').textContent='Start';flash(-1)};
+const start=()=>{if(!audio())return;nx=ac.currentTime+.06;bt=0;tm=setInterval(sched,25);$('#go').textContent='Stop'};
+$('#go').addEventListener('click',()=>tm?stop():start());
+$('#dn').addEventListener('click',()=>setBpm(bpm-5));
+$('#upb').addEventListener('click',()=>setBpm(bpm+5));
+$('#rg').addEventListener('input',e=>setBpm(+e.target.value));
+$('#bpb').addEventListener('click',e=>{const b=e.target.closest('button');if(b){bpb=+b.dataset.n;bt=0;lights()}});
+/* session timer, for the chord pages */
+let sx=null;
+const phases=()=>{const pk=pkey(cur()),i=PAGES.findIndex(x=>pkey(x)===pk);return[[`Warm-up: ${plabel(PAGES[Math.max(0,i-1)])}`,120],[`New: ${plabel(PAGES[i])}`,480],[`Say the notes in ${nm(root())}`,120]]};
+const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+const chime=()=>{if(ac){const t=ac.currentTime+.02;click(t,1,880);click(t+.18,1,1320)}};
+const endS=()=>{clearInterval(sx?.iv);sx=null;$('#sess').textContent='Start 12-minute session'};
+const tickS=()=>{const P=phases();let el=Math.floor((Date.now()-sx.t0)/1000),k=0,acc=0;while(k<P.length&&el>=acc+P[k][1]){acc+=P[k][1];k++}
+ if(k!==sx.k){sx.k=k;chime()}
+ if(k>=P.length){endS();$('#phase').textContent='Session done. Mark the page if it felt easy.';return}
+ $('#phase').innerHTML=`${P[k][0]}, <b>${fmt(acc+P[k][1]-el)}</b> left`};
+$('#sess').addEventListener('click',()=>{if(sx){endS();$('#phase').textContent='Stopped.';return}audio();sx={t0:Date.now(),k:0,iv:setInterval(tickS,500)};$('#sess').textContent='Stop session';tickS()});
+/* events */
+$('#roots').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.root=b.dataset.r;render()}});
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;goPage(STEPS[i].k==='sev'?{i,t:st.sv.t,k:st.sv.k}:{i})});
+$('#main').addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;const p=cur(),S=STEPS[p.i],pk=pkey(p),i=PAGES.findIndex(x=>pkey(x)===pk);
+ if(t.dataset.g){gAct(t.dataset.g);return}
+ if(t.dataset.gt){st.gt=+t.dataset.gt;save();renderGuide();return}
+ if(t.dataset.sv){const [a,b]=t.dataset.sv.split('-');goPage({i:SI,t:a,k:+b});return}
+ if(t.dataset.inc){const k=t.dataset.inc;st.dl.inc[k]=!st.dl.inc[k];deal();save();renderStep();return}
+ if(t.id==='deal'){deal();save();renderStep();return}
+ if(t.id==='show'){st.dl.show=!st.dl.show;save();renderStep();return}
+ if(t.id==='prev'&&PAGES[i-1])goPage(PAGES[i-1]);
+ if(t.id==='next'&&PAGES[i+1])goPage(PAGES[i+1]);
+ if(t.id==='load'){setBpm(st.best[pk]?st.best[pk]-5:S.bpm);bpb=S.bpb;bt=0;lights()}
+ if(t.id==='clean'){st.best[pk]=Math.max(st.best[pk]||0,bpm);setBpm(bpm+5);save();renderStep()}
+});
+$('#main').addEventListener('change',e=>{if(e.target.id==='hide'){st.dl.hide=e.target.checked;save()}if(e.target.id==='done'){st.done[pkey(cur())]=e.target.checked;save();renderNav();if(STEPS[st.step].k==='sev')renderStep()}});
+addEventListener('keydown',e=>{if(G&&e.code==='Space'&&!e.target.closest?.('input,button,textarea,select,summary')){e.preventDefault();gPause()}});
+addEventListener('hashchange',()=>{if(fromHash()){if(G)gEnd(false);render()}});
+setBpm(bpm);lights();render();
+}
+</script>
+</body>
+</html>
