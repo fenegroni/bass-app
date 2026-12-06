@@ -31,7 +31,7 @@ button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{o
 .top .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
 .top p{margin:12px 0 0;max-width:62ch;color:#e6d8c8}
 .today{background:var(--wood2);border:1px solid #5a3a28;border-radius:10px;padding:16px}
-.today h3{margin-bottom:10px}
+.today h3{margin-bottom:10px}.today .cth{margin-top:16px}
 .roots{display:grid;gap:10px}.rg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.rg span{flex:0 0 100%;font-size:13px;opacity:.8}
 .chip{min-height:44px;min-width:48px;padding:0 12px;border-radius:8px;border:1px solid #6b4a36;background:transparent;color:var(--cream);font-weight:700}
 .chip.on{background:#ffd03a;color:#1b0f0a;border-color:#ffd03a}
@@ -92,10 +92,6 @@ figcaption span{display:block;color:var(--mute)}
 .done input{width:22px;height:22px;accent-color:var(--acc)}
 .pn{display:flex;justify-content:space-between;gap:10px;margin-top:32px}
 .scroll{overflow-x:auto}
-.svnav{border-collapse:separate;border-spacing:6px;margin:16px -6px 0}
-.svnav th{font-size:14px;text-align:left;color:var(--mute);font-weight:700;padding:0 4px;white-space:nowrap}
-.svnav button{min-height:44px;width:100%;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;white-space:nowrap}
-.svnav button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .opt{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
 .opt button{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600}
 .opt button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -149,12 +145,14 @@ details.ref summary{min-height:44px;display:flex;align-items:center;cursor:point
   <div class="wrap">
     <div>
       <h1>Thirds to triads</h1>
-      <p>Every chord is thirds stacked. Learn tones and semitones, then the two thirds, stack them into triads and sevenths, then turn the stack over. Your five-string is tuned in fourths from B to G, so a shape works on any group of neighbouring strings: each one is drawn once, with the strings it can start from.</p>
-      <p>Tones and semitones and the two thirds run as guided lessons, one small step at a time. The chord pages list every shape within five frets and two octaves, rising and falling, and you play each shape there and back.</p>
+      <p>Every chord is thirds stacked. Pick a key and a chord type, and the course builds that chord: tones and semitones, its third, its fifth, the triad, its seventh, then every inversion. Your five-string is tuned in fourths from B to G, so a shape works on any group of neighbouring strings: each one is drawn once, with the strings it can start from.</p>
+      <p>Tones and the intervals (the third, the fifth and the seventh) run as guided lessons, one small step at a time. The chord pages list every shape within five frets and two octaves, rising and falling, and you play each shape there and back.</p>
     </div>
     <div class="today">
-      <h3>Root of the day</h3>
+      <h3>Key of the day</h3>
       <div class="roots" id="roots"></div>
+      <h3 class="cth">Chord type</h3>
+      <div class="roots" id="cts"></div>
       <p class="find" id="find"></p>
       <div class="sess">
         <button class="btn" id="sess">Start 12-minute session</button>
@@ -183,7 +181,7 @@ details.ref summary{min-height:44px;display:flex;align-items:center;cursor:point
     <div class="cols">
       <div><h3>One note per click</h3><p>Say the degree out loud as you play it: "one, three, five". The accented click lands on the first note of each shape, the one with the thick ring.</p></div>
       <div><h3>The tempo rule</h3><p>Start at 50 to 60. Four clean reps in a row, tap Clean ×4 and the click goes up 5. A slip, go back 5. Clean means in time, no buzz, no hunting for the next note.</p></div>
-      <div><h3>The guided lesson</h3><p>On the tones page and the two thirds pages, the lesson walks you through one move at a time, first out of time, then with the click, and moves on by itself. Pause it with the button or the space bar; it remembers where you stopped.</p></div>
+      <div><h3>The guided lesson</h3><p>On the tones page and the interval pages, the lesson walks you through one move at a time, first out of time, then with the click, and moves on by itself. Pause it with the button or the space bar; it remembers where you stopped.</p></div>
       <div><h3>A 12-minute session</h3><p>On the chord pages: two minutes on the last page, eight on the new one, two naming the notes in today's root. You don't need every shape in one go: take a few per session, then let the dealer test you.</p></div>
       <div><h3>Rising and falling</h3><p>Rising climbs the order as written. Falling keeps the order but drops to each next note below, which gives the wide, open shapes. Either way, play the shape there and back: start on the thick ring, then return.</p></div>
     </div>
@@ -197,10 +195,10 @@ const parse=s=>({l:LET.indexOf(s[0]),a:s.length>1?(s[1]==='♯'?1:-1):0});
 const pcOf=n=>((PC[n.l]+n.a)%12+12)%12;
 const nm=n=>LET[n.l]+(['𝄫','♭','','♯','𝄪'][n.a+2]??(n.a>0?'♯'.repeat(n.a):'♭'.repeat(-n.a)));
 const up=(n,st,se)=>{const l=(n.l+st)%7;let a=((pcOf(n)+se-PC[l])%12+12)%12;if(a>6)a-=12;return{l,a}};
-const DEG={'1':[0,0],'3':[2,4],'b3':[2,3],'5':[4,7],'b5':[4,6],'7':[6,11],'b7':[6,10]};
+const DEG={'1':[0,0],'3':[2,4],'b3':[2,3],'5':[4,7],'b5':[4,6],'#5':[4,8],'7':[6,11],'b7':[6,10]};
 const SEM=Object.fromEntries(Object.entries(DEG).map(([k,v])=>[k,v[1]]));
 const sp=(r,d)=>nm(up(r,...DEG[d]));
-const lab=d=>d.replace('b','♭');
+const lab=d=>d.replace('b','♭').replace('#','♯');
 const Lb=o=>o.map(lab).join('-');
 const tri=(r,o)=>o.map(d=>sp(r,d)).join(' ');
 const mi=o=>o.map(d=>d==='3'?'b3':d);
@@ -209,15 +207,17 @@ const rot=(o,k)=>o.slice(k).concat(o.slice(0,k));
 /* every root with a key signature, major or minor, round the circle of fifths: the sharp side, then the flat side */
 const ROOTS=[['Sharp side',['C','G','D','A','E','B','F♯','C♯','G♯','D♯','A♯']],['Flat side',['F','B♭','E♭','A♭','D♭','G♭','C♭']]];
 const ROOTSET=ROOTS.flatMap(g=>g[1]);
-const COL={'1':'#ff6a4d','3':'#ffd03a','b3':'#ffd03a','5':'#4fd1e0','b5':'#4fd1e0','7':'#c49bff','b7':'#c49bff'};
+const COL={'1':'#ff6a4d','3':'#ffd03a','b3':'#ffd03a','5':'#4fd1e0','b5':'#4fd1e0','#5':'#4fd1e0','7':'#c49bff','b7':'#c49bff'};
 const OFF=[0,5,10,15,20],SN='BEADG',LIM=4,KM=2,OPEN=[11,4,9,2,7];
 const IVN=['','m2','M2','m3','M3','4th','tritone','5th','m6','M6','m7','M7','octave'];
 const ivn=n=>n<=12?IVN[n]:({15:'m10',16:'M10',20:'m13',21:'M13'})[n]||IVN[n-12]+' + 8ve';
-const LONG={3:'minor third',4:'major third',8:'minor sixth',9:'major sixth',15:'minor tenth, an octave plus a minor third',16:'major tenth, an octave plus a major third',20:'minor thirteenth, an octave plus a minor sixth',21:'major thirteenth, an octave plus a major sixth'};
-const Q={M3:{n:'Major third',d:['1','3']},m3:{n:'Minor third',d:['1','b3']},M:{n:'Major',d:['1','3','5']},m:{n:'Minor',d:['1','b3','5']},
+const Q={M3:{n:'Major third',p:'Major 3rd',d:['1','3']},m3:{n:'Minor third',p:'Minor 3rd',d:['1','b3']},
+ P5:{n:'Perfect fifth',p:'Perfect 5th',d:['1','5']},d5:{n:'Diminished fifth',p:'♭5th',d:['1','b5']},A5:{n:'Augmented fifth',p:'♯5th',d:['1','#5']},
+ M7i:{n:'Major seventh',p:'Major 7th',d:['1','7']},m7i:{n:'Minor seventh',p:'Minor 7th',d:['1','b7']},
+ M:{n:'Major',s:'Major',d:['1','3','5']},m:{n:'Minor',s:'Minor',d:['1','b3','5']},dim:{n:'Diminished',s:'Dim',d:['1','b3','b5']},aug:{n:'Augmented',s:'Aug',d:['1','3','#5']},
  d7:{n:'Dominant 7',s:'Dom 7',d:['1','3','5','b7']},m7:{n:'Minor 7',s:'m7',d:['1','b3','5','b7']},M7:{n:'Major 7',s:'Maj 7',d:['1','3','5','7']},
  mM7:{n:'Minor-major 7',s:'m(Maj7)',d:['1','b3','5','7']},h7:{n:'Half-diminished, m7♭5',s:'m7♭5',d:['1','b3','b5','b7']}};
-const SEV=['d7','m7','M7','mM7','h7'],INV=['Root position','1st inversion','2nd inversion','3rd inversion'],INS=['Root','1st inv','2nd inv','3rd inv'];
+const SEV=['d7','m7','M7','mM7','h7'],INV=['Root position','1st inversion','2nd inversion','3rd inversion'];
 const MODES=[{k:'up',t:'Up',dir:1,f:o=>o,x:'each note higher than the last'},{k:'rev',t:'Reversed, coming down',dir:-1,f:rev,x:'the same notes back down from the top'},{k:'fall',t:'Falling, same order',dir:-1,f:o=>o,x:'each note lower than the last'}];
 /* every shape within LIM+1 frets; moves up to two octaves; deduped across string sets (all strings a fourth apart) */
 const span=sh=>{const f=sh.map(n=>n[1]);return Math.max(...f)-Math.min(...f)};
@@ -234,16 +234,10 @@ const place=(sh,L)=>sh.map(([s,f,d])=>[s+L,f,d]);
 const lows=sh=>[...SN].slice(0,5-wOf(sh));
 const moves=sh=>{const p=sh.map(([s,f])=>OFF[s]+f);return p.slice(1).map((q,k)=>`${ivn(Math.abs(q-p[k]))} ${q>p[k]?'up':'down'}`).join(', ')};
 const gaps=o=>o.slice(1).map((d,k)=>IVN[((SEM[d]-SEM[o[k]])%12+12)%12]).join(', ');
-const DR3=['Rising: start on the thick ring, play up the order, then straight back down. One note per click, accent on the first. Four clean reps, then the next shape.','Falling: start on the thick ring and drop to each next note below, then climb back. These are the wide, open shapes.','Alternate major and minor from the same root.','Say the degrees as you play, then the note names in today\'s root.'];
-const STEPS=[
+const DR3=['Rising: start on the thick ring, play up the order, then straight back down. One note per click, accent on the first. Four clean reps, then the next shape.','Falling: start on the thick ring and drop to each next note below, then climb back. These are the wide, open shapes.','Pick one shape and play it from every string it fits on.','Say the degrees as you play, then the note names in today\'s root.'];
+/* fixed pages; the path below picks from them */
+const BASE=[
  {k:'tone',q:'T',t:'Tones and semitones',p:'Tones',bpm:60,bpb:2,goal:'A semitone is one fret and a tone is two. Every interval and every chord is built from these two steps, so learn to add them to any note and take them away.'},
- {k:'iv',q:'M3',t:'Major third',p:'Major 3rd',bpm:60,bpb:2,goal:'Four semitones. Every place to find the 3 around a root within five frets, up to two octaves away: first with the 3 above the 1, then with the 3 below it.',
-  dr:['3 above: play 1 up to 3, then 3 down to 1, one note per click. Four clean reps per shape.','3 below: play 1 down to 3, then 3 up to 1.','Pick a 1 anywhere on the neck and find every 3 around it, above and below, without looking at the page.','Last reps with your eyes off the neck, saying the note names.']},
- {k:'iv',q:'m3',t:'Minor third',p:'Minor 3rd',bpm:60,bpb:2,goal:'Three semitones. Every place to find the ♭3 around a root within five frets, up to two octaves away: first with the ♭3 above the 1, then with the ♭3 below it.',
-  dr:['♭3 above: play 1 up to ♭3, then ♭3 down to 1, one note per click. Four clean reps per shape.','♭3 below: play 1 down to ♭3, then ♭3 up to 1.','Pick a 1 anywhere on the neck and find every ♭3 around it, above and below, without looking at the page.','Contrast: play a major third shape, then the minor one from the same root.']},
- {k:'tri',inv:0,t:'Root position: 1-3-5',p:'1-3-5',bpm:60,bpb:3,goal:'Major is a major third with a minor third on top. Minor is a minor third with a major third on top.',dr:DR3},
- {k:'tri',inv:1,t:'First inversion: 3-5-1',p:'3-5-1',bpm:60,bpb:3,goal:'Move the 1 to the top, so the 3 is the lowest note. Major is a minor third then a fourth; minor is a major third then a fourth.',dr:DR3},
- {k:'tri',inv:2,t:'Second inversion: 5-1-3',p:'5-1-3',bpm:60,bpb:3,goal:'Move the 3 to the top as well, so the 5 is the lowest note. Major is a fourth then a major third; minor is a fourth then a minor third.',dr:DR3},
  {k:'fix',t:'Climb: one chord, three shapes',p:'Climb',bpm:50,bpb:3,
   goal:'All three shapes of one triad on the E, A and D strings, climbing the neck.',
   figs:[{c:'Major: root position, 1st inversion, 2nd inversion',o:'Each shape up, then down, then on to the next',s:[[[1,0,'1'],[2,-1,'3'],[3,-3,'5']],[[1,4,'3'],[2,2,'5'],[3,2,'1']],[[1,7,'5'],[2,7,'1'],[3,6,'3']]]},
@@ -258,24 +252,58 @@ const STEPS=[
  {k:'sev',t:'Sevenths',p:'Sevenths',bpm:50,bpb:4,dr:['Rising: start on the thick ring, play up the order, then straight back down. One note per click, four clicks a bar.','Falling: start on the thick ring and drop to each next note below, then climb back.','Four clean reps per shape, then the next.','Say the degrees as you play, then the note names in today\'s root.']},
  {k:'dl',t:'Shape dealer',p:'Dealer',bpm:50,bpb:4}
 ];
-const SI=STEPS.findIndex(s=>s.k==='sev'),GK=new Set(['iv','tone']);
-/* pages: every step, with sevenths expanded to type x inversion */
-const PAGES=[];STEPS.forEach((s,i)=>{if(s.k==='sev')SEV.forEach(t=>[0,1,2,3].forEach(k=>PAGES.push({i,t,k})));else PAGES.push({i})});
-const pkey=p=>p.t?`s-${p.t}-${p.k}`:String(p.i);
-const plabel=p=>p.t?`${Q[p.t].s} ${INS[p.k].toLowerCase()}`:STEPS[p.i].p;
+const B=Object.fromEntries(BASE.map(x=>[x.k==='fix'?x.p:x.k,x])),GK=new Set(['iv','tone']);
+/* chord type and key first: the chord type sets the course, and every page names today's notes */
+const CTS=[['Triads',['M','m','dim','aug']],['Sevenths',['d7','m7','M7','mM7','h7']]],CTSET=CTS.flatMap(g=>g[1]);
+const TRI_OF={M:'M',m:'m',dim:'dim',aug:'aug',d7:'M',m7:'m',M7:'M',mM7:'m',h7:'dim'};
+/* a triad leads on to the sevenths built on it; diminished has only m7♭5 in the set, augmented none */
+const SEVS_OF={M:['M7','d7'],m:['m7','mM7'],dim:['h7'],aug:[],d7:['d7'],m7:['m7'],M7:['M7'],mM7:['mM7'],h7:['h7']};
+const IVQ={'3':'M3','b3':'m3','5':'P5','b5':'d5','#5':'A5','7':'M7i','b7':'m7i'};
+const COMP={'3':'major tenth','b3':'minor tenth','5':'perfect twelfth','b5':'diminished twelfth','#5':'augmented twelfth','7':'major fourteenth','b7':'minor fourteenth'};
+const INVN={'3':'minor sixth','b3':'major sixth','5':'perfect fourth','b5':'augmented fourth','#5':'diminished fourth','7':'minor second','b7':'major second'};
+const art=w=>/^[aeiou]/i.test(w)?'an':'a';
+const ivName=q=>Q[q].n.toLowerCase();
+const ivPage=(q,role)=>{const d=Q[q].d[1],T=lab(d);return{id:'iv-'+q,role,k:'iv',q,t:Q[q].n,p:Q[q].p,bpm:60,bpb:2,
+ goal:`${SEM[d]} semitones. Every place to find the ${T} around a root within five frets, up to two octaves away: first with the ${T} above the 1, then with the ${T} below it.`,
+ dr:[`${T} above: play 1 up to ${T}, then ${T} down to 1, one note per click. Four clean reps per shape.`,`${T} below: play 1 down to ${T}, then ${T} up to 1.`,`Pick a 1 anywhere on the neck and find every ${T} around it, above and below, without looking at the page.`,'Last reps with your eyes off the neck, saying the note names.']}};
+const chordPage=(q,inv,role)=>{const o=rot(Q[q].d,inv),sv=Q[q].d.length>3;
+ return{id:`${sv?'sev':'tri'}-${q}-${inv}`,role,k:sv?'sev':'tri',q,inv,t:`${Q[q].n}${sv?'':' triad'}, ${INV[inv].toLowerCase()}`,p:sv?`${Q[q].s} ${Lb(o)}`:Lb(o),
+  bpm:sv?50:60,bpb:sv?4:3,dr:sv?B.sev.dr:DR3,goal:`${Lb(o)}. Rising, the gaps are ${gaps(o)}.`}};
+/* the course for one chord type: tones, its third, its fifth, 1-3-5, each seventh (the interval, then the chord), then the inversions */
+const buildPath=ct=>{const tq=TRI_OF[ct],td=Q[tq].d,sv=SEVS_OF[ct];
+ const P=[{...B.tone,id:'tone',role:'tone'},ivPage(IVQ[td[1]],'third'),ivPage(IVQ[td[2]],'fifth'),chordPage(tq,0,'tri-0')];
+ sv.forEach((q,n)=>P.push(ivPage(IVQ[Q[q].d[3]],`sev${n}-iv`),chordPage(q,0,`sev${n}-0`)));
+ [1,2].forEach(k=>P.push(chordPage(tq,k,`tri-${k}`)));
+ sv.forEach((q,n)=>[1,2,3].forEach(k=>P.push(chordPage(q,k,`sev${n}-${k}`))));
+ if(tq==='M'||tq==='m'){const c=B.Climb;P.push({...c,id:'fix-climb',role:'climb',figs:[c.figs[tq==='M'?0:1]],dr:c.dr.filter((_,j)=>j!==2),
+  say:r=>`${Q[tq].n}: <b>${tri(r,td)}</b>, <b>${tri(r,rot(td,1))}</b>, <b>${tri(r,rot(td,2))}</b>.`})}
+ if(tq==='M'){const v=B['Voice leading'];P.push({...v,id:'fix-vl',role:'vl',dr:v.dr.slice(0,3)})}
+ P.push({...B.dl,id:'dl',role:'dl'});return P};
+const pkey=p=>p.id;
+const plabel=p=>p.p;
 const KEY='bass-thirds-v1';
-let st={v:2,step:0,root:'C',done:{},best:{},sv:{t:'d7',k:0},dl:{cur:null,hide:true,show:false,inc:{iv:true,tri:true,sev:true}},g:{},gt:30};
+let st={v:3,page:'tone',ct:'M',root:'C',done:{},best:{},dl:{cur:null,hide:true,show:false,inc:{iv:true,tri:true,sev:true}},g:{},gt:30};
 try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');delete o.ex;if(o.dl&&!o.dl.inc)o.dl.inc=st.dl.inc;if(o.dl&&o.dl.cur&&!o.dl.cur.seq)o.dl.cur=null;
  /* v2 put the tones page first: numbered page keys from v1 move down one */
  const v1=Object.keys(o).length&&!o.v,sh=m=>Object.fromEntries(Object.entries(m||{}).map(([k,x])=>[/^\d+$/.test(k)?String(+k+1):k,x]));
  if(v1){o.done=sh(o.done);o.best=sh(o.best);o.step=(o.step||0)+1;o.v=2}
+ /* v3 names pages instead of numbering them, and the chord type picks the path */
+ if(o.v===2){const M2={0:['tone'],1:['iv-M3'],2:['iv-m3'],3:['tri-M-0','tri-m-0'],4:['tri-M-1','tri-m-1'],5:['tri-M-2','tri-m-2'],6:['fix-climb'],7:['fix-vl'],9:['dl']};
+  const mv=m=>{const out={};Object.entries(m||{}).forEach(([k,x])=>{const q=k.match(/^s-(\w+)-(\d)$/);if(q)out[`sev-${q[1]}-${q[2]}`]=x;else(M2[k]||[]).forEach(id=>out[id]=x)});return out};
+  const sv=o.sv||{t:'d7',k:0};o.done=mv(o.done);o.best=mv(o.best);
+  o.page=o.step===8?`sev-${sv.t}-${sv.k}`:(M2[o.step]||['tone'])[0];o.ct=o.step===8?sv.t:o.page==='iv-m3'?'m':'M';
+  o.g=Object.fromEntries(Object.entries(o.g||{}).map(([k,x])=>[k==='T'?'tone':'iv-'+k,x]));delete o.step;delete o.sv;o.v=3}
  Object.assign(st,o)}catch(e){}
-if(st.step>=STEPS.length)st.step=0;
+if(!CTSET.includes(st.ct))st.ct='M';
 if(!ROOTSET.includes(st.root))st.root='C';
+let PATH=buildPath(st.ct);
+if(!PATH.some(x=>x.id===st.page))st.page='tone';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
-const cur=()=>STEPS[st.step].k==='sev'?{i:st.step,t:st.sv.t,k:st.sv.k}:{i:st.step};
-const fromHash=()=>{let m=location.hash.match(/^#step-(\d+)$/);if(m&&+m[1]>=1&&+m[1]<=STEPS.length){st.step=+m[1]-1;return true}
- m=location.hash.match(/^#sev-(\w+)-(\d)$/);if(m&&Q[m[1]]&&SEV.includes(m[1])&&+m[2]<4){st.step=SI;st.sv={t:m[1],k:+m[2]};return true}return false};
+const cur=()=>PATH.find(x=>x.id===st.page)||PATH[0];
+/* a new chord type keeps you at the same point of the course where it can */
+const setCt=ct=>{const role=cur().role;st.ct=ct;PATH=buildPath(ct);st.page=(PATH.find(x=>x.role===role)||PATH.find(x=>x.role.startsWith('tri-'))||PATH[0]).id};
+const fromHash=()=>{const id=location.hash.slice(1);if(!id)return false;if(PATH.some(x=>x.id===id)){st.page=id;return true}
+ const named=id.split('-')[1],ct=[named,...CTSET].find(c=>CTSET.includes(c)&&buildPath(c).some(x=>x.id===id));if(ct){st.ct=ct;PATH=buildPath(ct);st.page=id;return true}return false};
 fromHash();
 /* fretboard drawing; nm puts note names on the dots, fn numbers the frets under the board */
 const SPEC=new Map();let uid=0;
@@ -309,7 +337,7 @@ const SIDES=[{dir:1,t:'Rising',x:'each note higher than the last, then straight 
 const side=(o,m,r)=>{const {list,lim}=tight(o,m.dir),back=rev(o);
  const note=lim>LIM?` None fit in five frets, so these are the tightest, within ${lim+1} frets, with a shift.`:'';
  return `<section class="sec"><h3>${m.t}: ${Lb(o)}, then back ${Lb(back)}</h3><p class="count">${list.length} shape${list.length===1?'':'s'}, ${m.x}.${note} In ${nm(r)}: ${tri(r,o)}, then ${tri(r,back)}.</p><div class="figs">${list.map((sh,k)=>fig({na:1,s:[place(sh,wOf(sh)<=3?1:0)]},`${k+1}. ${moves(sh)}`,`Lowest string: ${lows(sh).join(', ')}`,span(sh)>5)).join('')}</div></section>`};
-const legend=(sev,iv)=>`<div class="legend"><span><i style="background:${COL['1']}"></i>1, the root</span><span><i style="background:${COL['3']}"></i>3 or ♭3</span>${iv?'':`<span><i style="background:${COL['5']}"></i>5${sev?' or ♭5':''}</span>`}${sev?`<span><i style="background:${COL['7']}"></i>7 or ♭7</span>`:''}<span>${iv?'Thick ring: the root. Play each shape both ways':'Thick ring: start here. Play each shape there and back'}</span></div>`;
+const legend=(degs,iv)=>`<div class="legend">${degs.map(d=>`<span><i style="background:${COL[d]}"></i>${d==='1'?'1, the root':lab(d)}</span>`).join('')}<span>${iv?'Thick ring: the root. Play each shape both ways':'Thick ring: start here. Play each shape there and back'}</span></div>`;
 /* thirds: one section per side of the root, each shape played both ways */
 const ivSection=(q,dir,r)=>{const t=Q[q].d[1],list=[...shapes(['1',t],dir)].sort((a,b)=>prange(a)-prange(b)||span(a)-span(b)),T=lab(t),R=nm(r),N=sp(r,t);
  return `<section class="sec"><h3>${T} ${dir>0?'above':'below'} the 1</h3><p class="count">${list.length} shapes. Play 1 ${dir>0?'up':'down'} to ${T}, then ${T} ${dir>0?'down':'up'} to 1. In ${R}: ${R} ${dir>0?'up':'down'} to ${N}, then back.</p><div class="figs">${list.map((sh,k)=>{const d=Math.abs(OFF[sh[1][0]]+sh[1][1]-OFF[sh[0][0]]-sh[0][1]);return fig({np:1,s:[place(sh,wOf(sh)<=3?1:0)]},`${k+1}. ${T} is a ${ivn(d)} ${dir>0?'above':'below'}`,`Lowest string: ${lows(sh).join(', ')}`)}).join('')}</div></section>`};
@@ -382,16 +410,19 @@ const toneSteps=r=>{const R=nm(r),base=st.gt||30,out=[];
    play(ph,`${how[0].toUpperCase()+how.slice(1)}: the ${kind} third`,w,`${R} up ${how} lands on ${land}. ${R} to ${land} is ${n} semitones: a ${kind} third.${note} Play the steps, then jump straight from ${R} to ${land}.`)})}
  out.push({k:'names',ph:'Last step',t:'Say the notes',dur:120,x:`Pick ${an(R)} ${R} anywhere on the neck, without the page. Play a semitone and a tone above it and below it, on the same string and on the next string, saying each name. Then find ${R} an octave up and do it again.`});
  return out};
-const gSteps=(q,r)=>{if(q==='T')return toneSteps(r);
- const T=Q[q].d[1],R=nm(r),N=sp(r,T),s3=SEM[T],th=q==='M3'?'major third':'minor third',base=st.gt||30,nmap={'1':R,[T]:N},out=[];
- out.push(q==='M3'?{k:'warm',ph:'Warm-up',t:'Tones and semitones, from the last lesson',dur:120,x:`From ${R}, play a semitone and a tone up and down, on one string and across to the next, saying the names. Out of time.`}
-  :{k:'warm',ph:'Warm-up',t:'Major thirds, from the last lesson',dur:120,x:`From ${R}, play each major third shape you know there and back, saying "${R}, ${sp(r,'3')}". Out of time.`});
+const gSteps=(id,r)=>{const pi=PATH.findIndex(x=>x.id===id),pg=PATH[pi],prev=PATH[pi-1];if(pg.k==='tone')return toneSteps(r);
+ const q=pg.q,T=Q[q].d[1],R=nm(r),N=sp(r,T),s3=SEM[T],th=ivName(q),base=st.gt||30,nmap={'1':R,[T]:N},out=[];
+ /* warm-up: whatever the last page taught */
+ const po=prev&&prev.inv!=null?rot(Q[prev.q].d,prev.inv):null;
+ out.push(prev.k==='tone'?{k:'warm',ph:'Warm-up',t:'Tones and semitones, from the last lesson',dur:120,x:`From ${R}, play a semitone and a tone up and down, on one string and across to the next, saying the names. Out of time.`}
+  :prev.k==='iv'?{k:'warm',ph:'Warm-up',t:`${Q[prev.q].n}s, from the last lesson`,dur:120,x:`From ${R}, play each ${ivName(prev.q)} shape you know there and back, saying "${R}, ${sp(r,Q[prev.q].d[1])}". Out of time.`}
+  :{k:'warm',ph:'Warm-up',t:`${Lb(po)}, from the last lesson`,dur:120,x:`From ${R}, play the ${Lb(po)} shapes you know there and back, saying the names: ${tri(r,po)}. Out of time.`});
  /* round 1: the third above the root */
  {const list=gList(['1',T]),ph=`Round 1: root to ${th}`;
-  list.forEach((sh,k)=>{const g=place(sh,lowL(sh)),fn=anchor([g],r),iv=LONG[semis(sh)];
+  list.forEach((sh,k)=>{const g=place(sh,lowL(sh)),fn=anchor([g],r),iv=semis(sh)>12?`${COMP[T]}, an octave plus ${art(th)} ${th}`:th;
    [1,-1].forEach(d=>{const gg=d>0?g:rev(g),a=d>0?R:N,b=d>0?N:R;
     [0,1].forEach(clk=>out.push({k:'one',ph,clk,dur:base,t:`Shape ${k+1} ${d>0?'ascending':'descending'}`,f:{s:[gg],nm:nmap,fn},
-     x:`${a} ${d>0?'up':'down'} to ${b}: a ${iv}. Start on ${at(gg[0],fn,nmap)}. `+(clk?`Now with the click: one note per click, the accent on ${a}.`:`Out of time: play ${a}, then ${b}, lift, and again. Say the names until your hand finds it without the page.`)}))})});
+     x:`${a} ${d>0?'up':'down'} to ${b}: ${art(iv)} ${iv}. Start on ${at(gg[0],fn,nmap)}. `+(clk?`Now with the click: one note per click, the accent on ${a}.`:`Out of time: play ${a}, then ${b}, lift, and again. Say the names until your hand finds it without the page.`)}))})});
   const combos=[];for(let k=0;k+1<list.length;k++)combos.push([k,k+1]);if(list.length>2)combos.push(list.map((_,k)=>k));
   combos.forEach(cb=>{const L=Math.min(...cb.map(k=>lowL(list[k]))),gs=cb.map(k=>place(list[k],L)),fn=anchor(gs,r);
    const nmc=cb.length===2?`Shapes ${cb[0]+1} and ${cb[1]+1}`:cb.length===3?'Shapes 1, 2 and 3':`All ${cb.length} shapes`;
@@ -400,7 +431,7 @@ const gSteps=(q,r)=>{if(q==='T')return toneSteps(r);
     x:`From the same ${R}, ${where(fn+gs[0][0][1],gs[0][0][0])}: ${cb.map(k=>`shape ${k+1} up to ${N} and back`).join(', then ')}. Keep going round. `+(clk?`With the click: one note per click.`:`Out of time: no rush on the jump between shapes.`)}))});
  }
  /* round 2: the same third, dropped below the root. Still thought of as a third; the root stays put and the third moves */
- {const above=gList(['1',T]),below=gList3(T),ph=`Round 2: ${th} below the root`;
+ {const above=gList(['1',T]),below=gList3(T),ph=`Round 2: the ${th} below the root`;
   const nb=below.length,lowNote=sh=>semis(sh)>12?`, an octave lower still`:'';
   const fit=(sh,s)=>{const L=s-sh[0][0];return L>=0&&L<=4-wOf(sh)?L:null};
   /* the root string that seats a set of shapes together: avoid the low B where possible, then the thickest string */
@@ -409,7 +440,7 @@ const gSteps=(q,r)=>{if(q==='T')return toneSteps(r);
   const tag=p=>`shape ${p.k+1} ${p.b?'below':'above'}`,Tag=p=>tag(p).replace(/^s/,'S');
   const pitch=g=>OFF[g[1][0]]+g[1][1];
   const intro={k:'read',ph,t:`The ${th} below the root`,dur:Math.max(40,base),
-   x:`Keep ${R} where it is and drop the ${N} below it. It is still the ${th}, only an octave lower, so the third is now the bottom note. First go down from ${R} to ${N}, then come back up from ${N} to ${R}. Measured upward from ${N} the gap is a ${LONG[12-s3]}, but keep thinking of it as the ${th} under the root.`};
+   x:`Keep ${R} where it is and drop the ${N} below it. It is still the ${th}, only an octave lower, so the ${N} is now the bottom note. First go down from ${R} to ${N}, then come back up from ${N} to ${R}. Measured upward from ${N} the gap is ${art(INVN[T])} ${INVN[T]}, but keep thinking of it as the ${th} under the root.`};
   if(nb){const j=above.findIndex(a=>seat([{sh:a},{sh:below[0]}]));if(j>=0){const gs=seat([{sh:above[j]},{sh:below[0]}]),fn=anchor(gs,r);
    intro.f={s:gs,nm:nmap,fn,na:1};intro.cap=`One ${R}, two ${N}s: the ${th} above it, and the same ${th} dropped below it.`}}
   out.push(intro);
@@ -430,12 +461,12 @@ const gSteps=(q,r)=>{if(q==='T')return toneSteps(r);
    const nmc=ps.length>2?`All around one ${R}: ${ps.length} shapes`:`${Tag(p2[0])} and ${tag(p2[1])}`;
    const cap=p2.map((p,j)=>`${Tag(p)}: ${N} ${where(fn+g2[j][1][1],g2[j][1][0],0)}`).join(' · ');
    [0,1].forEach(clk=>out.push({k:'combo',ph,clk,dur:Math.round(base*(ps.length>2?2:1.5)),t:nmc,f:{s:g2,nm:nmap,fn,na:1},cap,
-    x:`Keep the same ${R}, ${where(fn+rt[1],rt[0])}, and move only the ${N}: ${p2.map(p=>`${tag(p)} ${p.b?'down':'up'} to ${N} and back`).join(', then ')}.${ps.length>2?` The ${N}s run from the lowest to the highest.`:''} Listen for the root staying put while the third moves. `+(clk?`With the click: one note per click.`:`Out of time: no rush on the jump between shapes.`)}))});
+    x:`Keep the same ${R}, ${where(fn+rt[1],rt[0])}, and move only the ${N}: ${p2.map(p=>`${tag(p)} ${p.b?'down':'up'} to ${N} and back`).join(', then ')}.${ps.length>2?` The ${N}s run from the lowest to the highest.`:''} Listen for the root staying put while the ${N} moves. `+(clk?`With the click: one note per click.`:`Out of time: no rush on the jump between shapes.`)}))});
  }
  out.push({k:'names',ph:'Last step',t:'Say the notes',dur:120,x:`Pick ${an(R)} ${R} anywhere on the neck, without the page. Find every ${N} around it, above and below, and play each there and back, saying the names.`});
  return out};
 let G=null,gEl=null,gDone=null;
-const gq=()=>STEPS[st.step].q;
+const gq=()=>cur().id;
 const gL=()=>gSteps(G.q,root());
 const gPaint=()=>{if(!G)return;const L=gL(),s=L[G.i],lf=Math.max(0,G.left/1000),tot=L.reduce((a,x)=>a+x.dur,0),rem=L.slice(G.i+1).reduce((a,x)=>a+x.dur,0)+lf;
  const c=$('#gclock');if(c){c.textContent=fmt(Math.ceil(lf));c.classList.toggle('paused',G.paused)}
@@ -444,15 +475,15 @@ const gPaint=()=>{if(!G)return;const L=gL(),s=L[G.i],lf=Math.max(0,G.left/1000),
 const metroFor=s=>{if(s.clk&&!G.paused){if(!tm){bpb=2;bt=0;lights();start()}}else if(tm)stop()};
 const gGo=i=>{const L=gL();if(i>=L.length){gEnd(true);return}G.i=Math.max(0,i);st.g[G.q]=G.i;save();G.left=L[G.i].dur*1000;G.last=Date.now();metroFor(L[G.i]);renderGuide()};
 const gTick=()=>{if(!G||G.paused)return;const now=Date.now();G.left-=now-G.last;G.last=now;if(G.left<=0){chime();gGo(G.i+1);return}gPaint()};
-const gStart=i=>{audio();clearInterval(G?.iv);gDone=null;const S=STEPS[st.step],pk=pkey(cur());setBpm(st.best[pk]?st.best[pk]-5:S.bpm);bpb=S.bpb;bt=0;lights();
+const gStart=i=>{audio();clearInterval(G?.iv);gDone=null;const S=cur(),pk=pkey(S);setBpm(st.best[pk]?st.best[pk]-5:S.bpm);bpb=S.bpb;bt=0;lights();
  G={q:gq(),i,left:0,paused:false,last:Date.now(),iv:setInterval(gTick,200)};gGo(i)};
 const gPause=()=>{if(!G)return;G.paused=!G.paused;G.last=Date.now();metroFor(gL()[G.i]);renderGuide()};
 const gEnd=done=>{if(!G)return;clearInterval(G.iv);if(tm)stop();if(done){delete st.g[G.q];gDone=G.q}G=null;save();renderGuide()};
-const renderGuide=()=>{const el=$('#gd');document.body.classList.toggle('glive',!!G);if(gEl){ro.unobserve(gEl);SPEC.delete(gEl);gEl=null}if(!el||!GK.has(STEPS[st.step].k))return;
- const q=gq(),r=root(),L=gSteps(q,r),tot=L.reduce((a,x)=>a+x.dur,0),th=q==='M3'?'major third':'minor third',T=q==='T',solid=T?'Tones and semitones feel solid':`The ${th} feels solid`;
+const renderGuide=()=>{const el=$('#gd');document.body.classList.toggle('glive',!!G);if(gEl){ro.unobserve(gEl);SPEC.delete(gEl);gEl=null}if(!el||!GK.has(cur().k))return;
+ const q=gq(),pg=cur(),r=root(),L=gSteps(q,r),tot=L.reduce((a,x)=>a+x.dur,0),T=pg.k==='tone',th=T?'':ivName(pg.q),solid=T?'Tones and semitones feel solid':`The ${th} feels solid`;
  if(!G||G.q!==q){const was=st.g[q];
   el.innerHTML=`<div class="guide"><h3>${gDone===q?'Lesson done':'Guided lesson'}</h3>
-   <p>${gDone===q?`Well played. If ${T?'tones and semitones feel':`the ${th} feels`} solid from ${nm(r)}, mark the page done. Tomorrow, try it from a new root.`:`${L.length} small steps, about ${Math.round(tot/60)} minutes. ${T?'A warm-up, then semitones and tones on one string, across to the next string and by octaves, then chains of moves, and last the two thirds built from tones. Some steps ask you to name the note first; each move comes first out of time, then with the click.':`A warm-up, then round 1 with the ${th} above the root and round 2 with the same ${th} dropped below it, where the root stays put and the third moves. Each shape comes first out of time, then with the click, then the shapes are combined.`} Each step runs for a set time and the lesson moves on by itself; pause whenever you need to, and it remembers where you stopped.`}</p>
+   <p>${gDone===q?`Well played. If ${T?'tones and semitones feel':`the ${th} feels`} solid from ${nm(r)}, mark the page done. Tomorrow, try it from a new root.`:`${L.length} small steps, about ${Math.round(tot/60)} minutes. ${T?'A warm-up, then semitones and tones on one string, across to the next string and by octaves, then chains of moves, and last the two thirds built from tones. Some steps ask you to name the note first; each move comes first out of time, then with the click.':`A warm-up, then round 1 with the ${th} above the root and round 2 with the same ${th} dropped below it, where the root stays put and the ${lab(Q[pg.q].d[1])} moves. Each shape comes first out of time, then with the click, then the shapes are combined.`} Each step runs for a set time and the lesson moves on by itself; pause whenever you need to, and it remembers where you stopped.`}</p>
    <div class="acts"><div class="seg" role="group" aria-label="Time per step"><span>Step time</span>${[20,30,45].map(n=>`<button data-gt="${n}" class="${n===st.gt?'on':''}" aria-pressed="${n===st.gt}">${n}s</button>`).join('')}</div></div>
    <div class="acts">${was!=null?`<button class="btn hot" data-g="resume">Resume at step ${was+1} of ${L.length}</button><button class="btn ghost" data-g="restart">Start over</button>`:`<button class="btn hot" data-g="start">${gDone===q?'Start again':'Start the lesson'}</button>`}</div>
    <label class="done"><input type="checkbox" id="done" ${st.done[pkey(cur())]?'checked':''}>${solid}, mark the page done</label></div>`;return}
@@ -481,13 +512,13 @@ const gAct=a=>{const q=gq();
 const renderTop=()=>{
  $('#roots').innerHTML=ROOTS.map(([t,xs])=>`<div class="rg" role="group" aria-label="${t} of the circle of fifths"><span>${t}</span>${xs.map(x=>`<button class="chip ${x===st.root?'on':''}" data-r="${x}" aria-pressed="${x===st.root}">${x}</button>`).join('')}</div>`).join('');
  const r=root(),fr=o=>((pcOf(r)-o)%12+12)%12||12;
- $('#find').textContent=`${nm(r)} major is ${tri(r,['1','3','5'])}, minor is ${tri(r,['1','b3','5'])}. Find ${nm(r)} at the ${ord(fr(4))} fret on E, ${ord(fr(9))} on A, ${ord(fr(11))} on B.`;
- const gd=GK.has(STEPS[st.step].k);$('#sess').hidden=gd;
+ $('#cts').innerHTML=CTS.map(([t,xs])=>`<div class="rg" role="group" aria-label="${t}"><span>${t}</span>${xs.map(x=>`<button class="chip${x===st.ct?' on':''}" data-ct="${x}" aria-pressed="${x===st.ct}">${Q[x].s}</button>`).join('')}</div>`).join('');
+ $('#find').textContent=`${nm(r)} ${Q[st.ct].n.toLowerCase()} is ${tri(r,Q[st.ct].d)}. Find ${nm(r)} at the ${ord(fr(4))} fret on E, ${ord(fr(9))} on A, ${ord(fr(11))} on B.`;
+ const gd=GK.has(cur().k);$('#sess').hidden=gd;
  if(gd){if(sx)endS();$('#phase').textContent='This page runs as a guided lesson below.'}else if(!sx&&$('#phase').textContent.startsWith('This page'))$('#phase').textContent='2 min warm-up, 8 min new step, 2 min naming notes.';
 };
-const renderNav=()=>{
- const sd=SEV.reduce((a,t)=>a+[0,1,2,3].filter(k=>st.done[`s-${t}-${k}`]).length,0);
- $('#nav').innerHTML=STEPS.map((s,i)=>{const tick=s.k==='sev'?(sd?` <span class="ok">${sd}/20</span>`:''):st.done[i]?'<span class="ok">✓</span> ':'';return `<button class="pill ${i===st.step?'on':''}" data-i="${i}" aria-current="${i===st.step?'step':'false'}">${s.k==='sev'?'':tick}${i+1}. ${s.p}${s.k==='sev'?tick:''}</button>`}).join('');
+const renderNav=()=>{const c=cur();
+ $('#nav').innerHTML=PATH.map((x,i)=>`<button class="pill ${x===c?'on':''}" data-i="${i}" aria-current="${x===c?'step':'false'}">${st.done[x.id]?'<span class="ok">✓</span> ':''}${i+1}. ${x.p}</button>`).join('');
  $('#nav .on')?.scrollIntoView({block:'nearest',inline:'nearest'});
 };
 const panel=(dr,say,S,pk,nd)=>{const b=st.best[pk];return `<div class="card"><div class="drills"><h3>Drills</h3><ol>${dr.map(d=>`<li>${d}</li>`).join('')}</ol></div>
@@ -501,7 +532,7 @@ const deal=()=>{const f=POOL();if(!f.length){st.dl.cur=null;return}const it=pick
  const sh=pick(tight(seq,dir).list),L=Math.floor(Math.random()*(5-wOf(sh)));
  st.dl.cur={q:it.q,k:it.k,seq,dir,sh:place(sh,L)};st.dl.show=!st.dl.hide};
 const renderStep=()=>{
- const p=cur(),S=STEPS[p.i],r=root(),pk=pkey(p);
+ const S=cur(),r=root(),pk=pkey(S);
  SPEC.forEach((v,el)=>ro.unobserve(el));SPEC.clear();gEl=null;FIGS=[];
  let h='';
  if(S.k==='tone'){const R=nm(r),fg=(v,s0,sub)=>{const w=walk(r,s0,[v]);return fig({s:[w.g],nm:w.nmap,fn:w.fn,col:w.col},`${R} ${mvName(v)}: ${w.names[1]}`,sub)};
@@ -510,15 +541,11 @@ const renderStep=()=>{
    `<section class="sec"><h3>Across to the next string</h3><div class="figs">${TONE_ACROSS.map(v=>fg(v,v.s,`${MV[v.m].n===2?'Three':'Four'} frets ${v.d>0?'back, one string up':'forward, one string down'}`)).join('')}</div></section>`+
    `<section class="sec"><h3>Octaves</h3><div class="figs">${TONE_OCT.map(v=>fg(v,v.s,`Two strings ${v.d>0?'up':'down'}, two frets ${v.d>0?'up':'down'}`)).join('')}</div></section></details>`}
  else if(S.k==='iv'){const N=sp(r,Q[S.q].d[1]);
-  h=`<h2>${S.t}</h2><p class="goal">${S.goal}</p><div id="gd"></div><details class="ref"><summary>Every shape on one page</summary>${panel(S.dr,`In ${nm(r)}: the ${lab(Q[S.q].d[1])} is <b>${N}</b>. Play <b>${nm(r)}</b> up to <b>${N}</b> and back, then <b>${nm(r)}</b> down to <b>${N}</b> and back.`,S,pk,1)}${legend(0,1)}${ivSection(S.q,1,r)}${ivSection(S.q,-1,r)}</details>`}
- else if(S.k==='tri'){
-  h=`<h2>${S.t}</h2><p class="goal">${S.goal}</p>${panel(S.dr,`In ${nm(r)} major: ${sayO(r,rot(Q.M.d,S.inv))} Minor: ${sayO(r,rot(Q.m.d,S.inv))}`,S,pk)}${legend()}`+
-   ['M','m'].map(q=>`<h3 class="grp">${Q[q].n}</h3>${SIDES.map(m=>side(rot(Q[q].d,S.inv),m,r)).join('')}`).join('')}
+  h=`<h2>${S.t}</h2><p class="goal">${S.goal}</p><div id="gd"></div><details class="ref"><summary>Every shape on one page</summary>${panel(S.dr,`In ${nm(r)}: the ${lab(Q[S.q].d[1])} is <b>${N}</b>. Play <b>${nm(r)}</b> up to <b>${N}</b> and back, then <b>${nm(r)}</b> down to <b>${N}</b> and back.`,S,pk,1)}${legend(Q[S.q].d,1)}${ivSection(S.q,1,r)}${ivSection(S.q,-1,r)}</details>`}
+ else if(S.k==='tri'||S.k==='sev'){const o=rot(Q[S.q].d,S.inv);
+  h=`<h2>${S.t}</h2><p class="goal">${S.goal} In ${nm(r)}: ${tri(r,o)}.</p>${panel(S.dr,sayO(r,o,`In ${nm(r)}: `),S,pk)}${legend(Q[S.q].d)}${SIDES.map(m=>side(o,m,r)).join('')}`}
  else if(S.k==='fix'){
-  h=`<h2>${S.t}</h2><p class="goal">${S.goal}</p>${panel(S.dr,`In ${nm(r)}: ${S.say(r)}`,S,pk)}${legend()}<div class="figs" style="margin-top:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,${S.figs.length>2?230:460}px),1fr))">${S.figs.map(f=>fig(f,typeof f.c==='function'?f.c(r):f.c,f.o)).join('')}</div>`}
- else if(S.k==='sev'){const q=Q[p.t],o=rot(q.d,p.k);
-  const nav=`<div class="scroll"><table class="svnav"><thead><tr><th></th>${INS.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${SEV.map(t=>`<tr><th>${Q[t].s}</th>${[0,1,2,3].map(k=>`<td><button data-sv="${t}-${k}" class="${t===p.t&&k===p.k?'on':''}">${st.done[`s-${t}-${k}`]?'<span class="ok">✓</span> ':''}${Lb(rot(Q[t].d,k))}</button></td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
-  h=`<h2>${q.n}, ${INV[p.k].toLowerCase()}</h2><p class="goal">${Lb(o)}. Rising, the gaps are ${gaps(o)}. In ${nm(r)}: ${tri(r,q.d)}.</p>${nav}${panel(S.dr,sayO(r,o,`In ${nm(r)}: `),S,pk)}${legend(1)}${SIDES.map(m=>side(o,m,r)).join('')}`}
+  h=`<h2>${S.t}</h2><p class="goal">${S.goal}</p>${panel(S.dr,`In ${nm(r)}: ${S.say(r)}`,S,pk)}${legend(Q[TRI_OF[st.ct]].d)}<div class="figs" style="margin-top:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,${S.figs.length>2?230:460}px),1fr))">${S.figs.map(f=>fig(f,typeof f.c==='function'?f.c(r):f.c,f.o)).join('')}</div>`}
  else{
   if(!st.dl.cur)deal();const c=st.dl.cur,inc=st.dl.inc;
   const tg=(k,t)=>`<button data-inc="${k}" class="${inc[k]?'on':''}" aria-pressed="${!!inc[k]}">${t}</button>`;
@@ -530,16 +557,16 @@ const renderStep=()=>{
    <div class="acts"><button class="btn hot" id="deal">Deal next</button><button class="btn" id="show">${st.dl.show?'Hide shape':'Show shape'}</button><label><input type="checkbox" id="hide" ${st.dl.hide?'checked':''}>Hide each new shape until I ask</label></div>`}
   h=`<h2>Shape dealer</h2><p class="goal">Deal a random shape from the pages, find it on the neck yourself, then show it to check. Play it with the click, then deal again.</p>
   <div class="opt">${tg('iv','Thirds')}${tg('tri','Triads')}${tg('sev','Sevenths')}</div><div class="prompt">${box}</div>${panel(['Read the prompt, find the first note on the named string.','Find the rest by the moves, then play it four times with the click.','Show the shape and check. Wrong? Play the right one four times.','Deal again.'],`Today's root is ${nm(r)}.`,S,pk)}`}
- const i=PAGES.findIndex(x=>pkey(x)===pk),pv=PAGES[i-1],nx=PAGES[i+1];
+ const i=PATH.indexOf(S),pv=PATH[i-1],nx=PATH[i+1];
  $('#main').innerHTML=h+`<div class="pn"><button class="btn" id="prev" ${pv?'':'disabled'}>← ${pv?plabel(pv):'Start'}</button><button class="btn" id="next" ${nx?'':'disabled'}>${nx?plabel(nx):'End'} →</button></div>`;
  document.querySelectorAll('#main .fig[data-x]').forEach(el=>{SPEC.set(el,FIGS[+el.dataset.x]);ro.observe(el)});
  if(GK.has(S.k))renderGuide();
 };
 const render=()=>{renderTop();renderNav();renderStep();save()};
-const hashOf=p=>p.t?`#sev-${p.t}-${p.k}`:`#step-${p.i+1}`;
-const goPage=p=>{if(G)gEnd(false);st.step=p.i;if(p.t)st.sv={t:p.t,k:p.k};const hh=hashOf(cur());if(location.hash!==hh)history.replaceState(null,'',hh);render();scrollTo({top:$('#nav').offsetTop-60})};
+const hashOf=p=>'#'+p.id;
+const goPage=p=>{if(G)gEnd(false);st.page=p.id;const hh=hashOf(cur());if(location.hash!==hh)history.replaceState(null,'',hh);render();scrollTo({top:$('#nav').offsetTop-60})};
 /* metronome */
-let ac=null,tm=null,nx=0,bt=0,bpm=STEPS[st.step].bpm,bpb=STEPS[st.step].bpb;
+let ac=null,tm=null,nx=0,bt=0,bpm=cur().bpm,bpb=cur().bpb;
 const lights=()=>{$('#lights').innerHTML=Array.from({length:bpb},(_,k)=>`<i class="${k?'':'a'}"></i>`).join('');document.querySelectorAll('#bpb button').forEach(b=>b.classList.toggle('on',+b.dataset.n===bpb))};
 const setBpm=v=>{bpm=Math.max(40,Math.min(160,Math.round(v)));$('#bpm').textContent=bpm;$('#rg').value=bpm};
 const click=(t,acc,fq)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=fq||(acc?1600:1000);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(acc?.7:.4,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+.06);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.07)};
@@ -555,7 +582,7 @@ $('#rg').addEventListener('input',e=>setBpm(+e.target.value));
 $('#bpb').addEventListener('click',e=>{const b=e.target.closest('button');if(b){bpb=+b.dataset.n;bt=0;lights()}});
 /* session timer, for the chord pages */
 let sx=null;
-const phases=()=>{const pk=pkey(cur()),i=PAGES.findIndex(x=>pkey(x)===pk);return[[`Warm-up: ${plabel(PAGES[Math.max(0,i-1)])}`,120],[`New: ${plabel(PAGES[i])}`,480],[`Say the notes in ${nm(root())}`,120]]};
+const phases=()=>{const i=PATH.indexOf(cur());return[[`Warm-up: ${plabel(PATH[Math.max(0,i-1)])}`,120],[`New: ${plabel(PATH[i])}`,480],[`Say the notes in ${nm(root())}`,120]]};
 const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
 const chime=()=>{if(ac){const t=ac.currentTime+.02;click(t,1,880);click(t+.18,1,1320)}};
 const endS=()=>{clearInterval(sx?.iv);sx=null;$('#sess').textContent='Start 12-minute session'};
@@ -566,21 +593,21 @@ const tickS=()=>{const P=phases();let el=Math.floor((Date.now()-sx.t0)/1000),k=0
 $('#sess').addEventListener('click',()=>{if(sx){endS();$('#phase').textContent='Stopped.';return}audio();sx={t0:Date.now(),k:0,iv:setInterval(tickS,500)};$('#sess').textContent='Stop session';tickS()});
 /* events */
 $('#roots').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.root=b.dataset.r;render()}});
-$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;goPage(STEPS[i].k==='sev'?{i,t:st.sv.t,k:st.sv.k}:{i})});
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)goPage(PATH[+b.dataset.i])});
+$('#cts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.ct===st.ct)return;if(G)gEnd(false);setCt(b.dataset.ct);history.replaceState(null,'',hashOf(cur()));render()});
 $('#main').addEventListener('click',e=>{
- const t=e.target.closest('button');if(!t)return;const p=cur(),S=STEPS[p.i],pk=pkey(p),i=PAGES.findIndex(x=>pkey(x)===pk);
+ const t=e.target.closest('button');if(!t)return;const S=cur(),pk=pkey(S),i=PATH.indexOf(S);
  if(t.dataset.g){gAct(t.dataset.g);return}
  if(t.dataset.gt){st.gt=+t.dataset.gt;save();renderGuide();return}
- if(t.dataset.sv){const [a,b]=t.dataset.sv.split('-');goPage({i:SI,t:a,k:+b});return}
  if(t.dataset.inc){const k=t.dataset.inc;st.dl.inc[k]=!st.dl.inc[k];deal();save();renderStep();return}
  if(t.id==='deal'){deal();save();renderStep();return}
  if(t.id==='show'){st.dl.show=!st.dl.show;save();renderStep();return}
- if(t.id==='prev'&&PAGES[i-1])goPage(PAGES[i-1]);
- if(t.id==='next'&&PAGES[i+1])goPage(PAGES[i+1]);
+ if(t.id==='prev'&&PATH[i-1])goPage(PATH[i-1]);
+ if(t.id==='next'&&PATH[i+1])goPage(PATH[i+1]);
  if(t.id==='load'){setBpm(st.best[pk]?st.best[pk]-5:S.bpm);bpb=S.bpb;bt=0;lights()}
  if(t.id==='clean'){st.best[pk]=Math.max(st.best[pk]||0,bpm);setBpm(bpm+5);save();renderStep()}
 });
-$('#main').addEventListener('change',e=>{if(e.target.id==='hide'){st.dl.hide=e.target.checked;save()}if(e.target.id==='done'){st.done[pkey(cur())]=e.target.checked;save();renderNav();if(STEPS[st.step].k==='sev')renderStep()}});
+$('#main').addEventListener('change',e=>{if(e.target.id==='hide'){st.dl.hide=e.target.checked;save()}if(e.target.id==='done'){st.done[pkey(cur())]=e.target.checked;save();renderNav()}});
 addEventListener('keydown',e=>{if(G&&e.code==='Space'&&!e.target.closest?.('input,button,textarea,select,summary')){e.preventDefault();gPause()}});
 addEventListener('hashchange',()=>{if(fromHash()){if(G)gEnd(false);render()}});
 setBpm(bpm);lights();render();
