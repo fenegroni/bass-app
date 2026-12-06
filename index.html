@@ -117,7 +117,13 @@ figcaption span{display:block;color:var(--mute)}
 .gmeta b{color:var(--cream)}
 .bar{height:8px;border-radius:4px;background:#5a3a28;margin-top:10px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:#ffd03a}
-.gbody{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 24px;align-items:start;margin-top:18px}
+.glay{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:16px 28px;margin-top:18px}
+.gside{position:sticky;top:calc(var(--mh,72px) + 16px);align-self:start;display:grid;gap:12px;justify-items:stretch}
+.gside .clock{text-align:right}
+.gbtns{display:grid;gap:8px}.gbtns .btn{width:100%}.gbtns .btn:disabled{opacity:.45;cursor:default}
+@media(max-width:700px){.glay{grid-template-columns:minmax(0,1fr)}.gside{position:static;order:-1}.gside .clock{text-align:left}
+ .gbtns{position:fixed;left:0;right:0;bottom:0;z-index:6;grid-template-columns:1.2fr 1fr 1fr 1fr;gap:6px;padding:10px max(4vw,12px);background:var(--wood2);border-top:1px solid #5a3a28}
+ .gbtns .btn{padding:0 6px}body.glive{padding-bottom:76px}}
 .tag{display:inline-block;margin-top:10px;padding:3px 12px;border-radius:14px;font-weight:700;font-size:15px;background:#5a3a28;color:var(--cream)}
 .tag.click{background:#4fd1e0;color:#1b0f0a}
 .clock{font-size:clamp(52px,9vw,76px);font-weight:800;font-stretch:72%;font-variant-numeric:tabular-nums;line-height:1}
@@ -442,7 +448,7 @@ const gStart=i=>{audio();clearInterval(G?.iv);gDone=null;const S=STEPS[st.step],
  G={q:gq(),i,left:0,paused:false,last:Date.now(),iv:setInterval(gTick,200)};gGo(i)};
 const gPause=()=>{if(!G)return;G.paused=!G.paused;G.last=Date.now();metroFor(gL()[G.i]);renderGuide()};
 const gEnd=done=>{if(!G)return;clearInterval(G.iv);if(tm)stop();if(done){delete st.g[G.q];gDone=G.q}G=null;save();renderGuide()};
-const renderGuide=()=>{const el=$('#gd');if(gEl){ro.unobserve(gEl);SPEC.delete(gEl);gEl=null}if(!el||!GK.has(STEPS[st.step].k))return;
+const renderGuide=()=>{const el=$('#gd');document.body.classList.toggle('glive',!!G);if(gEl){ro.unobserve(gEl);SPEC.delete(gEl);gEl=null}if(!el||!GK.has(STEPS[st.step].k))return;
  const q=gq(),r=root(),L=gSteps(q,r),tot=L.reduce((a,x)=>a+x.dur,0),th=q==='M3'?'major third':'minor third',T=q==='T',solid=T?'Tones and semitones feel solid':`The ${th} feels solid`;
  if(!G||G.q!==q){const was=st.g[q];
   el.innerHTML=`<div class="guide"><h3>${gDone===q?'Lesson done':'Guided lesson'}</h3>
@@ -454,12 +460,16 @@ const renderGuide=()=>{const el=$('#gd');if(gEl){ro.unobserve(gEl);SPEC.delete(g
  el.innerHTML=`<div class="guide">
   <div class="gmeta"><span>Step <b>${G.i+1}</b> of ${L.length}</span><span>${s.ph}</span><span id="gleft"></span></div>
   <div class="bar"><i id="gbar"></i></div>
-  <div class="gbody"><div aria-live="polite"><h3>${s.t}</h3>${drill?`<span class="tag ${s.clk?'click':''}">${s.clk?'With the click':'Out of time'}</span>`:s.k==='ask'?'<span class="tag">Name it first</span>':''}<p>${s.x}</p></div><div class="clock" id="gclock" aria-hidden="true"></div></div>
-  ${s.f?`<figure><div class="fig" id="gfig"></div>${s.cap?`<figcaption>${s.cap}</figcaption>`:''}</figure>`:''}
-  <div class="acts"><button class="btn hot" data-g="pause">${G.paused?'Resume':'Pause'}</button><button class="btn ghost" data-g="back" ${G.i?'':'disabled'}>← Back</button><button class="btn ghost" data-g="skip">Skip →</button><button class="btn ghost" data-g="stop">Stop</button></div>
-  <p class="nextup">${nx&&s.k==='ask'?'Next: the answer, on the neck':nx?`Next: <b>${nx.t}</b>${nx.k==='one'||nx.k==='combo'?(nx.clk?', with the click':', out of time'):''}`:'Next: the end of the lesson'}</p>
+  <div class="glay">
+   <div class="gmain"><div aria-live="polite"><h3>${s.t}</h3>${drill?`<span class="tag ${s.clk?'click':''}">${s.clk?'With the click':'Out of time'}</span>`:s.k==='ask'?'<span class="tag">Name it first</span>':''}<p>${s.x}</p></div>
+    ${s.f?`<figure><div class="fig" id="gfig"></div>${s.cap?`<figcaption>${s.cap}</figcaption>`:''}</figure>`:''}
+    <p class="nextup">${nx&&s.k==='ask'?'Next: the answer, on the neck':nx?`Next: <b>${nx.t}</b>${nx.k==='one'||nx.k==='combo'?(nx.clk?', with the click':', out of time'):''}`:'Next: the end of the lesson'}</p></div>
+   <aside class="gside"><div class="clock" id="gclock" aria-hidden="true"></div>
+    <div class="gbtns" role="group" aria-label="Lesson controls"><button class="btn hot" data-g="pause">${G.paused?'Resume':'Pause'}</button><button class="btn ghost" data-g="back" ${G.i?'':'disabled'}>← Back</button><button class="btn ghost" data-g="skip">Skip →</button><button class="btn ghost" data-g="stop">Stop</button></div></aside>
+  </div>
  </div>`;
  if(s.f){gEl=$('#gfig');SPEC.set(gEl,s.f);ro.observe(gEl)}
+ document.documentElement.style.setProperty('--mh',$('.metro').offsetHeight+'px');
  gPaint()};
 const gAct=a=>{const q=gq();
  if(a==='start'||a==='restart'){delete st.g[q];gStart(0)}
