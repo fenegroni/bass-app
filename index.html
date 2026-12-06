@@ -381,7 +381,7 @@ const gStart=i=>{audio();clearInterval(G?.iv);gDone=null;const S=STEPS[st.step],
  G={q:gq(),i,left:0,paused:false,last:Date.now(),iv:setInterval(gTick,200)};gGo(i)};
 const gPause=()=>{if(!G)return;G.paused=!G.paused;G.last=Date.now();metroFor(gL()[G.i]);renderGuide()};
 const gEnd=done=>{if(!G)return;clearInterval(G.iv);if(tm)stop();if(done){delete st.g[G.q];gDone=G.q}G=null;save();renderGuide()};
-const renderGuide=()=>{const el=$('#gd');if(gEl){ro.unobserve(gEl);SPEC.delete(gEl);gEl=null}if(!el)return;
+const renderGuide=()=>{const el=$('#gd');if(gEl){ro.unobserve(gEl);SPEC.delete(gEl);gEl=null}if(!el||STEPS[st.step].k!=='iv')return;
  const q=gq(),r=root(),L=gSteps(q,r),tot=L.reduce((a,x)=>a+x.dur,0),th=q==='M3'?'major third':'minor third';
  if(!G||G.q!==q){const was=st.g[q];
   el.innerHTML=`<div class="guide"><h3>${gDone===q?'Lesson done':'Guided lesson'}</h3>
