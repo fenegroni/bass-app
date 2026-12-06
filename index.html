@@ -630,7 +630,7 @@ const renderGuide=()=>{const el=$('#gd');document.body.classList.toggle('glive',
   el.innerHTML=`<div class="guide"><h3>${gDone===q?'Lesson done':'Guided lesson'}</h3>
    <p>${gDone===q?`Well played. If ${T?'tones and semitones feel':C?`the ${O} shapes feel`:`the ${th} feels`} solid from ${nm(r)}, mark the page done. Tomorrow, try it from a new root.`:`${L.length} small steps, about ${Math.round(tot/60)} minutes. ${C?`A warm-up, then every ${O} shape rising and every one falling. Then, in an order that changes each day: pairs of shapes, rising and falling shapes round one fixed ${nm(r)}, every chord tone in five fret positions from the open strings to the 17th fret and up, and every chord tone on each string, on each pair of strings and in small boxes. Each shape, pair and combination starts with a short step to find it from its first note; then it comes out of time, then with the click, and you play it there and back.`:T?'A warm-up, then semitones and tones on one string, across to the next string and by octaves, then chains of moves, and last the two thirds built from tones. Each move starts with a step to name the note first, unless the step before has just shown it; then it comes out of time, then with the click.':`A warm-up, then round 1 with the ${th} above the root and round 2 with the same ${th} dropped below it. Then, in an order that changes each day: pairs of shapes, shapes round one fixed root where the root stays put and the ${lab(Q[pg.q].d[1])} moves, every 1 and ${lab(Q[pg.q].d[1])} in five fret positions, and on each string, on each pair of strings and in small boxes. Each shape and combination starts with a short step to find it from its first note; then it comes out of time, then with the click.`} Each click step runs for the time you pick, each out-of-time step three times as long, and the lesson moves on by itself; pause whenever you need to, and it remembers where you stopped.`}</p>
    <div class="acts"><div class="seg" role="group" aria-label="Time per click step; out of time runs three times as long"><span>Click step</span>${[20,30,45,60].map(n=>`<button data-gt="${n}" class="${n===st.gt?'on':''}" aria-pressed="${n===st.gt}">${n<60?n+'s':'1 min'}</button>`).join('')}</div></div>
-   <div class="acts">${was!=null?`<button class="btn hot" data-g="resume">Resume at step ${was+1} of ${L.length}</button><button class="btn ghost" data-g="restart">Start over</button>`:`<button class="btn hot" data-g="start">${gDone===q?'Start again':'Start the lesson'}</button>`}</div>
+   <div class="acts">${was!=null?`<button class="btn hot" data-g="resume">Resume at step ${Math.min(was,L.length-1)+1} of ${L.length}</button><button class="btn ghost" data-g="restart">Start over</button>`:`<button class="btn hot" data-g="start">${gDone===q?'Start again':'Start the lesson'}</button>`}</div>
    <label class="done"><input type="checkbox" id="done" ${st.done[pkey(cur())]?'checked':''}>${solid}, mark the page done</label></div>`;return}
  const s=L[G.i],nx=L[G.i+1],drill=s.k==='one'||s.k==='combo',sn=s.k==='ask'?null:staffNotes(s.f);
  el.innerHTML=`<div class="guide">
@@ -650,7 +650,7 @@ const renderGuide=()=>{const el=$('#gd');document.body.classList.toggle('glive',
  gPaint()};
 const gAct=a=>{const q=gq();
  if(a==='start'||a==='restart'){delete st.g[q];st.gs[q]=seedFor(q);gStart(0)}
- else if(a==='resume'){st.gs[q]=st.gs[q]||seedFor(q);gStart(st.g[q]||0)}
+ else if(a==='resume'){st.gs[q]=st.gs[q]||seedFor(q);gStart(Math.min(st.g[q]||0,gSteps(q,root(),st.gs[q]).length-1))}
  else if(a==='pause')gPause();
  else if(a==='back')gGo(G.i-1);
  else if(a==='skip')gGo(G.i+1);
@@ -738,7 +738,8 @@ const tickS=()=>{const P=phases();let el=Math.floor((Date.now()-sx.t0)/1000),k=0
  $('#phase').innerHTML=`${P[k][0]}, <b>${fmt(acc+P[k][1]-el)}</b> left`};
 $('#sess').addEventListener('click',()=>{if(sx){endS();$('#phase').textContent='Stopped.';return}audio();sx={t0:Date.now(),k:0,iv:setInterval(tickS,500)};$('#sess').textContent='Stop session';tickS()});
 /* events */
-$('#roots').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.root=b.dataset.r;render()}});
+/* a new key changes the lesson's length, so a running lesson stops; its place is kept for Resume */
+$('#roots').addEventListener('click',e=>{const b=e.target.closest('button');if(b){if(G)gEnd(false);st.root=b.dataset.r;render()}});
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)goPage(PATH[+b.dataset.i])});
 $('#cts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.ct===st.ct)return;if(G)gEnd(false);setCt(b.dataset.ct);history.replaceState(null,'',hashOf(cur()));render()});
 $('#main').addEventListener('click',e=>{
