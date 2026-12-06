@@ -282,7 +282,7 @@ const buildPath=ct=>{const tq=TRI_OF[ct],td=Q[tq].d,sv=SEVS_OF[ct];
 const pkey=p=>p.id;
 const plabel=p=>p.p;
 const KEY='bass-thirds-v1';
-let st={v:3,page:'tone',ct:'M',root:'C',done:{},best:{},dl:{cur:null,hide:true,show:false,inc:{iv:true,tri:true,sev:true}},g:{},gt:30};
+let st={v:3,page:'tone',ct:'M',root:'C',done:{},best:{},dl:{cur:null,hide:true,show:false,inc:{iv:true,tri:true,sev:true}},g:{},gs:{},gt:30};
 try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');delete o.ex;if(o.dl&&!o.dl.inc)o.dl.inc=st.dl.inc;if(o.dl&&o.dl.cur&&!o.dl.cur.seq)o.dl.cur=null;
  /* v2 put the tones page first: numbered page keys from v1 move down one */
  const v1=Object.keys(o).length&&!o.v,sh=m=>Object.fromEntries(Object.entries(m||{}).map(([k,x])=>[/^\d+$/.test(k)?String(+k+1):k,x]));
@@ -481,8 +481,8 @@ const chordSteps=(pg,r,prev)=>{const o=rot(Q[pg.q].d,pg.inv),R=nm(r),O=Lb(o),bas
   /* then neighbouring shapes of this group together, from the same first note */
   const W=S.w[0].toUpperCase()+S.w.slice(1);
   for(let k=0;k+1<S.list.length;k++){const pr=[S.list[k],S.list[k+1]],gs=seatFirst(pr);if(!gs)continue;const fn=anchor(gs,r);
-   out.push(findIt(S.ph,`Find ${S.w} shapes ${k+1} and ${k+2}`,`Both from this ${nmap[o[0]]}. ${W} ${k+1}: ${movesS(pr[0])}. ${W} ${k+2}: ${movesS(pr[1])}.`,{s:gs,nm:nmap,fn}));
-   [0,1].forEach(clk=>out.push({k:'combo',ph:S.ph,clk,dur:Math.round(base*1.5),t:`${W} shapes ${k+1} and ${k+2}`,f:{s:gs,nm:nmap,fn,na:1},cap:`${W} ${k+1}: ${moves(pr[0])} · ${W} ${k+2}: ${moves(pr[1])}`,
+   out.push(findIt(`Pairs: ${S.w} shapes`,`Find ${S.w} shapes ${k+1} and ${k+2}`,`Both from this ${nmap[o[0]]}. ${W} ${k+1}: ${movesS(pr[0])}. ${W} ${k+2}: ${movesS(pr[1])}.`,{s:gs,nm:nmap,fn}));
+   [0,1].forEach(clk=>out.push({k:'combo',ph:`Pairs: ${S.w} shapes`,clk,dur:Math.round(base*1.5),t:`${W} shapes ${k+1} and ${k+2}`,f:{s:gs,nm:nmap,fn,na:1},cap:`${W} ${k+1}: ${moves(pr[0])} · ${W} ${k+2}: ${moves(pr[1])}`,
     x:`From the same ${nmap[o[0]]}: ${S.w} ${k+1} there and back, then ${S.w} ${k+2} there and back. Keep going round. `+(clk?'With the click: one note per click.':'Out of time: no rush on the jump between shapes.')}))}});
  /* combined: seat the shapes so their roots share one string and fret, on the string that holds the most */
  const all=sides.flatMap(S=>S.list.map((sh,k)=>({sh,lab:`${S.w} ${k+1}`}))),ri=sh=>sh.findIndex(n=>n[2]==='1');
@@ -490,7 +490,7 @@ const chordSteps=(pg,r,prev)=>{const o=rot(Q[pg.q].d,pg.inv),R=nm(r),O=Lb(o),bas
  /* the string that seats both rising and falling shapes round the root wins, then the one that seats most, then the one that spares the low B */
  let best=null;for(let s=0;s<5;s++){const gs=all.map(x=>({...x,g:at1(x.sh,s)})).filter(x=>x.g),nr=gs.filter(x=>x.lab.startsWith('rising')).length,lowB=gs.filter(x=>x.g.some(n=>n[0]===0)).length;
   const sc=[Math.min(nr,gs.length-nr),gs.length,-lowB];if(gs.length&&(!best||sc[0]>best.sc[0]||sc[0]===best.sc[0]&&(sc[1]>best.sc[1]||sc[1]===best.sc[1]&&sc[2]>best.sc[2])))best={s,gs,sc}}
- if(best&&best.gs.length>1){const ph='Round 3: round one root',reach=x=>Math.max(...x.g.map(n=>Math.abs(n[1]))),byReach=best.gs.sort((a,b)=>reach(a)-reach(b)),two=w=>byReach.filter(x=>x.lab.startsWith(w)).slice(0,2),mix=[...two('rising'),...two('falling')],gs=[...mix,...byReach.filter(x=>!mix.includes(x))].slice(0,4).sort((a,b)=>Math.min(...a.g.map(n=>OFF[n[0]]+n[1]))-Math.min(...b.g.map(n=>OFF[n[0]]+n[1])));
+ if(best&&best.gs.length>1){const ph='Around one root: rising and falling',reach=x=>Math.max(...x.g.map(n=>Math.abs(n[1]))),byReach=best.gs.sort((a,b)=>reach(a)-reach(b)),two=w=>byReach.filter(x=>x.lab.startsWith(w)).slice(0,2),mix=[...two('rising'),...two('falling')],gs=[...mix,...byReach.filter(x=>!mix.includes(x))].slice(0,4).sort((a,b)=>Math.min(...a.g.map(n=>OFF[n[0]]+n[1]))-Math.min(...b.g.map(n=>OFF[n[0]]+n[1])));
   const sets=[];for(let k=0;k+1<gs.length;k++)sets.push([gs[k],gs[k+1]]);if(gs.length>2&&gs.length<=4)sets.push(gs);
   sets.forEach(set=>{const G2=set.map(x=>x.g),fn=anchor(G2,r),rt=G2[0].find(n=>n[2]==='1');if(fn+Math.max(...G2.flat().map(n=>n[1]))>21)return;
    const t=set.length>2?`All around one ${R}: ${set.length} shapes`:`The ${set[0].lab} and ${set[1].lab} shapes`;
@@ -501,7 +501,19 @@ const chordSteps=(pg,r,prev)=>{const o=rot(Q[pg.q].d,pg.inv),R=nm(r),O=Lb(o),bas
  out.push({k:'names',ph:'Last step',t:'Say the notes',dur:120,x:`Pick ${an(R)} ${R} anywhere on the neck, without the page. Find a ${O} shape that uses it, rising and falling, and play it there and back, saying ${names}.`});
  return out};
 /* out of time is where a shape settles, so it runs three times the click step */
-const gSteps=(id,r)=>gSteps0(id,r).map(x=>(x.k==='one'||x.k==='combo')&&!x.clk?{...x,dur:x.dur*3}:x);
+const gSteps=(id,r,seed)=>mixBlocks(gSteps0(id,r).map(x=>(x.k==='one'||x.k==='combo')&&!x.clk?{...x,dur:x.dur*3}:x),seed);
+/* shuffle the later rounds. A block runs from one recall, read, warm-up or last step to the next. Blocks with pairs or
+   combinations, and each position zone and string drill, are shuffled together after the single shapes, which stay in order. */
+const rng=seed=>{let h=1779033703^seed.length;for(let i=0;i<seed.length;i++){h=Math.imul(h^seed.charCodeAt(i),3432918353);h=h<<13|h>>>19}
+ return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;h=h+0x6D2B79F5|0;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}};
+const MIXP=/^(Pairs|Around one root|Positions|Strings|Boxes)/;
+const mixBlocks=(L,seed)=>{if(!seed||!L.some(s=>MIXP.test(s.ph)))return L;const bl=[];
+ L.forEach(s=>{if(!bl.length||['ask','read','warm','names'].includes(s.k))bl.push([]);bl[bl.length-1].push(s)});
+ const fixed=bl.filter(b=>!MIXP.test(b[0].ph)),mix=bl.filter(b=>MIXP.test(b[0].ph)),R=rng(seed);
+ for(let i=mix.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[mix[i],mix[j]]=[mix[j],mix[i]]}
+ const last=fixed[fixed.length-1][0].k==='names'?[fixed.pop()]:[];return[...fixed,...mix,...last].flat()};
+/* the order is fixed by the local date, the key and the page when a lesson starts, and kept until it ends */
+const seedFor=q=>{const d=new Date();return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}|${st.root}|${q}`};
 const gSteps0=(id,r)=>{const pi=PATH.findIndex(x=>x.id===id),pg=PATH[pi],prev=PATH[pi-1];if(pg.k==='tone')return toneSteps(r);if(pg.k==='tri'||pg.k==='sev')return chordSteps(pg,r,prev);
  const q=pg.q,T=Q[q].d[1],R=nm(r),N=sp(r,T),s3=SEM[T],th=ivName(q),base=st.gt||30,nmap={'1':R,[T]:N},out=[];
  out.push(warmUp(prev,r));
@@ -515,8 +527,8 @@ const gSteps0=(id,r)=>{const pi=PATH.findIndex(x=>x.id===id),pg=PATH[pi],prev=PA
   const combos=[];for(let k=0;k+1<list.length;k++)combos.push([k,k+1]);if(list.length>2)combos.push(list.map((_,k)=>k));
   combos.forEach(cb=>{const L=Math.min(...cb.map(k=>lowL(list[k]))),gs=cb.map(k=>place(list[k],L)),fn=anchor(gs,r);
    const nmc=cb.length===2?`Shapes ${cb[0]+1} and ${cb[1]+1}`:cb.length===3?'Shapes 1, 2 and 3':`All ${cb.length} shapes`;
-   out.push(findIt(ph,`Find ${nmc[0].toLowerCase()+nmc.slice(1)} from one ${R}`,`From this ${R}: ${cb.map(k=>`shape ${k+1}, ${movesS(list[k])}`).join('; ')}.`,{s:gs,nm:nmap,fn}));
-   [0,1].forEach(clk=>out.push({k:'combo',ph,clk,dur:Math.round(base*1.5),t:nmc,f:{s:gs,nm:nmap,fn,na:1},
+   out.push(findIt(`Pairs: the ${th} above`,`Find ${nmc[0].toLowerCase()+nmc.slice(1)} from one ${R}`,`From this ${R}: ${cb.map(k=>`shape ${k+1}, ${movesS(list[k])}`).join('; ')}.`,{s:gs,nm:nmap,fn}));
+   [0,1].forEach(clk=>out.push({k:'combo',ph:`Pairs: the ${th} above`,clk,dur:Math.round(base*1.5),t:nmc,f:{s:gs,nm:nmap,fn,na:1},
     x:`From the same ${R}: ${cb.map(k=>`shape ${k+1} up to ${N} and back`).join(', then ')}. Keep going round. `+(clk?`With the click: one note per click.`:`Out of time: no rush on the jump between shapes.`)}))});
  }
  /* round 2: the same third, dropped below the root. Still thought of as a third; the root stays put and the third moves */
@@ -550,8 +562,8 @@ const gSteps0=(id,r)=>{const pi=PATH.findIndex(x=>x.id===id),pg=PATH[pi],prev=PA
    const ord2=ps.map((p,j)=>({p,g:gs[j]})).sort((x,y)=>ps.length>2?pitch(x.g)-pitch(y.g):0);
    const g2=ord2.map(o=>o.g),p2=ord2.map(o=>o.p),rt=g2[0][0];
    const nmc=ps.length>2?`All around one ${R}: ${ps.length} shapes`:`${Tag(p2[0])} and ${tag(p2[1])}`;
-   out.push(findIt(ph,ps.length>2?`Find all ${ps.length} shapes around one ${R}`:`Find ${tag(p2[0])} and ${tag(p2[1])}`,`Keep this ${R} and move only the ${N}. ${p2.map(p=>`${Tag(p)}: ${movesS(p.sh)}`).join('. ')}.`,{s:g2,nm:nmap,fn}));
-   [0,1].forEach(clk=>out.push({k:'combo',ph,clk,dur:Math.round(base*(ps.length>2?2:1.5)),t:nmc,f:{s:g2,nm:nmap,fn,na:1},
+   out.push(findIt('Around one root: above and below',ps.length>2?`Find all ${ps.length} shapes around one ${R}`:`Find ${tag(p2[0])} and ${tag(p2[1])}`,`Keep this ${R} and move only the ${N}. ${p2.map(p=>`${Tag(p)}: ${movesS(p.sh)}`).join('. ')}.`,{s:g2,nm:nmap,fn}));
+   [0,1].forEach(clk=>out.push({k:'combo',ph:'Around one root: above and below',clk,dur:Math.round(base*(ps.length>2?2:1.5)),t:nmc,f:{s:g2,nm:nmap,fn,na:1},
     x:`Keep the same ${R} and move only the ${N}: ${p2.map(p=>`${tag(p)} ${p.b?'down':'up'} to ${N} and back`).join(', then ')}.${ps.length>2?` The ${N}s run from the lowest to the highest.`:''} Listen for the root staying put while the ${N} moves. `+(clk?`With the click: one note per click.`:`Out of time: no rush on the jump between shapes.`)}))});
  }
  out.push(...posSteps(r,['1',T]),...strSteps(r,['1',T]));
@@ -559,7 +571,7 @@ const gSteps0=(id,r)=>{const pi=PATH.findIndex(x=>x.id===id),pg=PATH[pi],prev=PA
  return out};
 let G=null,gEl=null,gDone=null;
 const gq=()=>cur().id;
-const gL=()=>gSteps(G.q,root());
+const gL=()=>gSteps(G.q,root(),st.gs[G.q]);
 const gPaint=()=>{if(!G)return;const L=gL(),s=L[G.i],lf=Math.max(0,G.left/1000),tot=L.reduce((a,x)=>a+x.dur,0),rem=L.slice(G.i+1).reduce((a,x)=>a+x.dur,0)+lf;
  const c=$('#gclock');if(c){c.textContent=fmt(Math.ceil(lf));c.classList.toggle('paused',G.paused)}
  const b=$('#gbar');if(b)b.style.width=`${(100*(tot-rem)/tot).toFixed(1)}%`;
@@ -570,12 +582,12 @@ const gTick=()=>{if(!G||G.paused)return;const now=Date.now();G.left-=now-G.last;
 const gStart=i=>{audio();clearInterval(G?.iv);gDone=null;const S=cur(),pk=pkey(S);setBpm(st.best[pk]?st.best[pk]-5:S.bpm);bpb=S.bpb;bt=0;lights();
  G={q:gq(),i,left:0,paused:false,last:Date.now(),iv:setInterval(gTick,200)};gGo(i)};
 const gPause=()=>{if(!G)return;G.paused=!G.paused;G.last=Date.now();metroFor(gL()[G.i]);renderGuide()};
-const gEnd=done=>{if(!G)return;clearInterval(G.iv);if(tm)stop();if(done){delete st.g[G.q];gDone=G.q}G=null;save();renderGuide()};
+const gEnd=done=>{if(!G)return;clearInterval(G.iv);if(tm)stop();if(done){delete st.g[G.q];delete st.gs[G.q];gDone=G.q}G=null;save();renderGuide()};
 const renderGuide=()=>{const el=$('#gd');document.body.classList.toggle('glive',!!G);if(gEl){ro.unobserve(gEl);SPEC.delete(gEl);gEl=null}if(!el||!GK.has(cur().k))return;
- const q=gq(),pg=cur(),r=root(),L=gSteps(q,r),tot=L.reduce((a,x)=>a+x.dur,0),T=pg.k==='tone',C=pg.inv!=null,O=C?Lb(rot(Q[pg.q].d,pg.inv)):'',th=T||C?'':ivName(pg.q),solid=T?'Tones and semitones feel solid':C?`The ${O} shapes feel solid`:`The ${th} feels solid`;
+ const q=gq(),pg=cur(),r=root(),L=gSteps(q,r,st.gs[q]),tot=L.reduce((a,x)=>a+x.dur,0),T=pg.k==='tone',C=pg.inv!=null,O=C?Lb(rot(Q[pg.q].d,pg.inv)):'',th=T||C?'':ivName(pg.q),solid=T?'Tones and semitones feel solid':C?`The ${O} shapes feel solid`:`The ${th} feels solid`;
  if(!G||G.q!==q){const was=st.g[q];
   el.innerHTML=`<div class="guide"><h3>${gDone===q?'Lesson done':'Guided lesson'}</h3>
-   <p>${gDone===q?`Well played. If ${T?'tones and semitones feel':C?`the ${O} shapes feel`:`the ${th} feels`} solid from ${nm(r)}, mark the page done. Tomorrow, try it from a new root.`:`${L.length} small steps, about ${Math.round(tot/60)} minutes. ${C?`A warm-up, then every ${O} shape rising and every one falling, each group also in pairs, then rising and falling shapes round one fixed ${nm(r)}, then every chord tone in five fret positions, from the open strings to the 17th fret and up, then every chord tone on each string, on each pair of strings and in small boxes. Each shape, pair and combination starts with a short step to find it from its first note; then it comes out of time, then with the click, and you play it there and back.`:T?'A warm-up, then semitones and tones on one string, across to the next string and by octaves, then chains of moves, and last the two thirds built from tones. Each move starts with a step to name the note first, unless the step before has just shown it; then it comes out of time, then with the click.':`A warm-up, then round 1 with the ${th} above the root and round 2 with the same ${th} dropped below it, where the root stays put and the ${lab(Q[pg.q].d[1])} moves, then every 1 and ${lab(Q[pg.q].d[1])} in five fret positions, then on each string, on each pair of strings and in small boxes. Each shape and combination starts with a short step to find it from its first note; then it comes out of time, then with the click.`} Each click step runs for the time you pick, each out-of-time step three times as long, and the lesson moves on by itself; pause whenever you need to, and it remembers where you stopped.`}</p>
+   <p>${gDone===q?`Well played. If ${T?'tones and semitones feel':C?`the ${O} shapes feel`:`the ${th} feels`} solid from ${nm(r)}, mark the page done. Tomorrow, try it from a new root.`:`${L.length} small steps, about ${Math.round(tot/60)} minutes. ${C?`A warm-up, then every ${O} shape rising and every one falling. Then, in an order that changes each day: pairs of shapes, rising and falling shapes round one fixed ${nm(r)}, every chord tone in five fret positions from the open strings to the 17th fret and up, and every chord tone on each string, on each pair of strings and in small boxes. Each shape, pair and combination starts with a short step to find it from its first note; then it comes out of time, then with the click, and you play it there and back.`:T?'A warm-up, then semitones and tones on one string, across to the next string and by octaves, then chains of moves, and last the two thirds built from tones. Each move starts with a step to name the note first, unless the step before has just shown it; then it comes out of time, then with the click.':`A warm-up, then round 1 with the ${th} above the root and round 2 with the same ${th} dropped below it. Then, in an order that changes each day: pairs of shapes, shapes round one fixed root where the root stays put and the ${lab(Q[pg.q].d[1])} moves, every 1 and ${lab(Q[pg.q].d[1])} in five fret positions, and on each string, on each pair of strings and in small boxes. Each shape and combination starts with a short step to find it from its first note; then it comes out of time, then with the click.`} Each click step runs for the time you pick, each out-of-time step three times as long, and the lesson moves on by itself; pause whenever you need to, and it remembers where you stopped.`}</p>
    <div class="acts"><div class="seg" role="group" aria-label="Time per click step; out of time runs three times as long"><span>Click step</span>${[20,30,45,60].map(n=>`<button data-gt="${n}" class="${n===st.gt?'on':''}" aria-pressed="${n===st.gt}">${n<60?n+'s':'1 min'}</button>`).join('')}</div></div>
    <div class="acts">${was!=null?`<button class="btn hot" data-g="resume">Resume at step ${was+1} of ${L.length}</button><button class="btn ghost" data-g="restart">Start over</button>`:`<button class="btn hot" data-g="start">${gDone===q?'Start again':'Start the lesson'}</button>`}</div>
    <label class="done"><input type="checkbox" id="done" ${st.done[pkey(cur())]?'checked':''}>${solid}, mark the page done</label></div>`;return}
@@ -595,8 +607,8 @@ const renderGuide=()=>{const el=$('#gd');document.body.classList.toggle('glive',
  document.documentElement.style.setProperty('--mh',$('.metro').offsetHeight+'px');
  gPaint()};
 const gAct=a=>{const q=gq();
- if(a==='start'||a==='restart'){delete st.g[q];gStart(0)}
- else if(a==='resume')gStart(st.g[q]||0);
+ if(a==='start'||a==='restart'){delete st.g[q];st.gs[q]=seedFor(q);gStart(0)}
+ else if(a==='resume'){st.gs[q]=st.gs[q]||seedFor(q);gStart(st.g[q]||0)}
  else if(a==='pause')gPause();
  else if(a==='back')gGo(G.i-1);
  else if(a==='skip')gGo(G.i+1);

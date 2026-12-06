@@ -38,8 +38,8 @@ Lesson builders in the script:
 - `toneSteps(r)`: five rounds, one string, across strings, octaves, chains, building the thirds.
 - `gSteps0` (interval pages): round 1 above the root, round 2 below it (root still, interval
   moves), below-root pairs, mixed pairs, all around one root, then `posSteps`.
-- `chordSteps`: rising shapes, rising pairs, falling shapes, falling pairs, round 3 mixing two
-  rising and two falling round one root, then `posSteps`.
+- `chordSteps`: rising shapes, rising pairs, falling shapes, falling pairs, then shapes around one
+  root mixing two rising and two falling, then `posSteps`.
 - `posSteps(r,degs)`: zones 0-5, 5-10, 10-13, 13-17, 17-21. Blank recall step, then lowest to
   highest and highest to lowest.
 - `strSteps(r,degs)`: string drills, after `posSteps` in chord and interval lessons. Each string
@@ -56,17 +56,19 @@ Lesson builders in the script:
   pair and combination. In the tones lesson every move has an ask step, unless the read step just
   before shows it. Play steps that continue a shape (its other direction, a zone's second route)
   carry `cont:1`; `tools/check.js` checks that every other play step follows a recall or read step.
-- `gSteps` wraps `gSteps0` and triples out-of-time durations.
+- `gSteps(id,r,seed)` wraps `gSteps0`, triples out-of-time durations and, given a seed, shuffles
+  the later rounds (`mixBlocks`). A block runs from one ask, read, warm-up or last step to the
+  next. Blocks whose phase starts Pairs, Around one root, Positions, Strings or Boxes are shuffled
+  together after the single shapes, which keep their order; the last step stays last. The seed is
+  the local date, key and page id (`seedFor`), stored in `st.gs[id]` when a lesson starts, kept on
+  Resume and dropped when it ends. The tones lesson has no such blocks and is never shuffled.
 
-Known limit: root-position and 1st-inversion sevenths cannot mix falling shapes in round 3.
+Known limit: root-position and 1st-inversion sevenths cannot mix falling shapes around one root.
 Their falling shapes need the root on a string no rising shape can use. This is geometry.
 
 ## Next, agreed and not yet built (build in this order, one commit each)
 
-1. Shuffle the later rounds: basics (warm-up, single shapes) stay in order; pairs, round 3,
-   each position zone and each string drill are blocks shuffled with a seed from the local
-   date, key and page id. Store the seed when a lesson starts so Resume keeps the same order.
-2. Bass-clef staff on every step, under the fretboard: the step's notes in playing order,
+1. Bass-clef staff on every step, under the fretboard: the step's notes in playing order,
    head colours as on the neck. Written an octave above sounding (open E sounding E1 is
    written E2). Hidden on recall steps, shown with the answer. Draw it as SVG by hand.
 
