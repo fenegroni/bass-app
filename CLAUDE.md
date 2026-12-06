@@ -42,6 +42,14 @@ Lesson builders in the script:
   rising and two falling round one root, then `posSteps`.
 - `posSteps(r,degs)`: zones 0-5, 5-10, 10-13, 13-17, 17-21. Blank recall step, then lowest to
   highest and highest to lowest.
+- `strSteps(r,degs)`: string drills, after `posSteps` in chord and interval lessons. Each string
+  alone across the neck (0-21), lowest to highest and back; each adjacent pair across the neck,
+  fret by fret (lower string first at the same fret) and back; then boxes of two adjacent strings
+  by the first three frets of each zone, zone by zone, highest tone down and back up, skipped
+  under two tones. Each drill is a recall step on a blank neck, then out of time, then the click.
+  Idea from Yolanda Charles: restricted by string and position, you must know the chord's notes.
+  `draw()` takes `hl:{s:[strings],f:[lo,hi]}` to mark the drill's strings and frets, and shrinks
+  the board for the whole neck (names drop out of the dots on a phone; the caption lists them).
 - `gSteps` wraps `gSteps0` and triples out-of-time durations.
 
 Known limit: root-position and 1st-inversion sevenths cannot mix falling shapes in round 3.
@@ -49,21 +57,13 @@ Their falling shapes need the root on a string no rising shape can use. This is 
 
 ## Next, agreed and not yet built (build in this order, one commit each)
 
-1. String drills, in chord and interval lessons, recall step before each:
-   - each string alone across the whole neck (0-21), lowest to highest and back;
-   - each adjacent pair (B-E, E-A, A-D, D-G) across the whole neck;
-   - two adjacent strings x three frets boxes, one per zone per pair, starting from the
-     highest chord tone, down and back up. Skip boxes with fewer than two tones.
-   Idea from Yolanda Charles: restricted by string and position, you must know the chord's
-   notes; you can't find the root and apply a shape. Highlight the active strings or box on
-   the fretboard (draw() needs an option for it).
-2. Recall first everywhere: a short find-it step (one click step) before every shape, pair
+1. Recall first everywhere: a short find-it step (one click step) before every shape, pair
    and combination, showing only the starting note(s). Skip when the step before is already
    a recall step.
-3. Shuffle the later rounds: basics (warm-up, single shapes) stay in order; pairs, round 3,
+2. Shuffle the later rounds: basics (warm-up, single shapes) stay in order; pairs, round 3,
    each position zone and each string drill are blocks shuffled with a seed from the local
    date, key and page id. Store the seed when a lesson starts so Resume keeps the same order.
-4. Bass-clef staff on every step, under the fretboard: the step's notes in playing order,
+3. Bass-clef staff on every step, under the fretboard: the step's notes in playing order,
    head colours as on the neck. Written an octave above sounding (open E sounding E1 is
    written E2). Hidden on recall steps, shown with the answer. Draw it as SVG by hand.
 
