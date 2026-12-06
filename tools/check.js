@@ -1,6 +1,7 @@
 /* Builds every guided lesson for every chord type in all 18 keys, in the built order and shuffled, and reports
    broken text, notes off the board, position and string-drill steps with too few tones, string drills without a
-   highlight or out of order, play steps with no find-it step first, and shuffles that lose, change or misplace steps.
+   highlight or out of order, play steps with no find-it step first, shuffles that lose, change or misplace steps,
+   and steps whose notes cannot be written on the staff.
    Run: tools/harness.sh index.html tools/check.js */
 let bad=0;const sum=[];
 const flag=(...a)=>{bad++;if(bad<20)console.log(...a)};
@@ -9,7 +10,9 @@ const steps=(L,tag)=>{
   if(/undefined|NaN|fret of|Start on [A-G]|\b0th/.test(t))flag('TEXT',...tag,t.slice(0,160));
   if(s.f)for(const g of s.f.s)for(const [sx,fr] of g){const a=s.f.fn+fr;if(a<0||a>21||sx<0||sx>4)flag('RANGE',...tag,s.t,a)}
   if(/^(Positions|Strings|Boxes)/.test(s.ph)&&s.k==='one'&&s.f.s[0].length<2)flag('FEW',...tag,s.t)
-  if(/^(Strings|Boxes)/.test(s.ph)&&!s.f?.hl)flag('NOHL',...tag,s.t)}
+  if(/^(Strings|Boxes)/.test(s.ph)&&!s.f?.hl)flag('NOHL',...tag,s.t)
+  /* every step that shows notes gets a staff: names that fit their pitch, written within A𝄪1 and F♭5, the spellings of the lowest and highest notes */
+  if(s.f&&s.k!=='ask'&&s.f.s.flat().length){const sn=staffNotes(s.f);if(!sn)flag('STAFF',...tag,s.t);else if(sn.flat().some(n=>n.dn<12||n.dn>38))flag('STAFFRANGE',...tag,s.t)}}
  /* recall first: a new shape, pair, combination or move starts with a find-it step (or a read step that shows it);
     a continuing one (the other direction of the same shape) follows its click step */
  L.forEach((s,i)=>{if((s.k==='one'||s.k==='combo')&&!s.clk){const p=L[i-1];

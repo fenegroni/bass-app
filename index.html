@@ -126,6 +126,8 @@ figcaption span{display:block;color:var(--mute)}
 .clock.paused{color:#bcae9f}
 .guide figure{margin-top:16px;max-width:560px}
 .guide .fig{height:176px}
+.staff{position:relative;margin-top:6px}
+.staff>svg{display:block;width:100%}
 .guide figcaption{color:#e6d8c8}
 .nextup{font-size:15px}
 .nextup b{color:var(--cream)}
@@ -333,7 +335,46 @@ const draw=el=>{
  }));
  el.innerHTML=o+'</svg>';
 };
-const ro=new ResizeObserver(es=>es.forEach(e=>draw(e.target)));
+/* bass-clef staff: the step's notes in playing order, heads coloured as on the neck. Bass is written an octave above
+   sounding, so the open E (E1) is written E2. Accidentals on every note, no key signature. Notes more than three
+   ledger lines above the staff drop an octave under an 8va bracket. */
+const OPENM=[23,28,33,38,43],ACC={'♯':1,'♭':-1,'𝄪':2,'𝄫':-2};
+/* a spelled name at a sounding pitch: its written letter and octave, as a staff step (C0 = 0, one per letter) */
+const written=(name,midi)=>{const l=LET.indexOf(name[0]),a=[...name.slice(1)].reduce((x,c)=>x+(ACC[c]||0),0),o=(midi+12-PC[l]-a)/12-1;
+ return Number.isInteger(o)?{dn:o*7+l,a,acc:name.slice(1)}:null};
+/* the notes of a figure, group by group; null if a note has no name or the name does not fit its pitch */
+const staffNotes=f=>{if(!f||f.fn==null)return null;const out=f.s.map(g=>g.map(([s,fr,dg])=>{const n=f.nm?.[dg];if(!n)return null;const w=written(n,OPENM[s]+f.fn+fr);
+ return w&&{...w,name:n,col:f.col?.[dg]||COL[dg]||LAND}}));return out.flat().length&&out.flat().every(Boolean)?out:null};
+const STAFF=new Map();
+const drawStaff=el=>{const gs=STAFF.get(el),W=el.clientWidth;if(!gs||!W)return;
+ const h=5,CW=46,SLOT=32,BAR=14,ink='#d9d3ca';
+ /* lay the notes out left to right, a bar line between groups, wrapping to a new staff when the row is full */
+ const items=[];let row=0,x=CW;
+ gs.forEach((g,gi)=>{if(gi){if(x+BAR>W-6){row++;x=CW}else{items.push({bar:1,row,x:x+BAR/2-SLOT/2+3});x+=BAR}}
+  g.forEach(n=>{if(x+SLOT>W-4){row++;x=CW}const hi=n.dn>=34;items.push({...n,row,x:x+SLOT/2+6,hi,d:hi?n.dn-7:n.dn});x+=SLOT})});
+ /* each row is as tall as its notes need, with room for an 8va mark */
+ const notes=items.filter(n=>!n.bar),rows=row+1,R=[];let yy=0;
+ for(let r=0;r<rows;r++){const ns=notes.filter(n=>n.row===r),hiD=Math.max(28,...ns.map(n=>n.d+2)),loD=Math.min(16,...ns.map(n=>n.d-2)),va=ns.some(n=>n.hi)?16:0;
+  const top=yy+va+(hiD-26)*h+4;R.push({top,va:yy+12});yy=top+(26-loD)*h+4}
+ const y=(r,d)=>R[r].top+(26-d)*h,H=Math.ceil(yy);
+ let o=`<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Staff: ${gs.map(g=>g.map(n=>n.name).join(' ')).join(', then ')}">`;
+ for(let r=0;r<rows;r++){for(let d=18;d<=26;d+=2)o+=`<line x1="4" x2="${W-4}" y1="${y(r,d)}" y2="${y(r,d)}" stroke="${ink}" stroke-opacity=".85" stroke-width="1.1"/>`;
+  /* the F clef: a hook from the F line, with two dots either side of it */
+  const cx=10,fy=y(r,24),k=h/4;
+  o+=`<circle cx="${cx+2*k}" cy="${fy}" r="${3.4*k}" fill="${ink}"/><path d="M${cx},${fy} C${cx+k},${fy-11*k} ${cx+20*k},${fy-12*k} ${cx+20*k},${fy+k} C${cx+20*k},${fy+12*k} ${cx+9*k},${fy+21*k} ${cx-k},${fy+26*k}" fill="none" stroke="${ink}" stroke-width="${2.6*k}" stroke-linecap="round"/><circle cx="${cx+26*k}" cy="${y(r,25)}" r="${1.8*k}" fill="${ink}"/><circle cx="${cx+26*k}" cy="${y(r,23)}" r="${1.8*k}" fill="${ink}"/>`;
+  [4,W-4].forEach(bx=>o+=`<line x1="${bx}" x2="${bx}" y1="${y(r,26)}" y2="${y(r,18)}" stroke="${ink}" stroke-width="1.1"/>`)}
+ items.forEach(n=>{if(n.bar){o+=`<line x1="${n.x}" x2="${n.x}" y1="${y(n.row,26)}" y2="${y(n.row,18)}" stroke="${ink}" stroke-width="1.1"/>`;return}
+  const cy=y(n.row,n.d),led=d=>o+=`<line x1="${n.x-11}" x2="${n.x+11}" y1="${y(n.row,d)}" y2="${y(n.row,d)}" stroke="${ink}" stroke-width="1.1"/>`;
+  for(let d=16;d>=n.d;d-=2)led(d);for(let d=28;d<=n.d;d+=2)led(d);
+  if(n.acc)o+=`<text x="${n.x-10}" y="${cy+6}" text-anchor="end" font-size="${/[𝄪𝄫]/u.test(n.acc)?15:18}" fill="${ink}">${n.acc}</text>`;
+  o+=`<ellipse cx="${n.x}" cy="${cy}" rx="7" ry="5" transform="rotate(-20 ${n.x} ${cy})" fill="${n.col}" stroke="#1b0f0a" stroke-width="1.3"/>`});
+ /* 8va over each run of raised notes on a row, with a dashed bracket when the run has more than one note */
+ for(let i=0;i<items.length;i++){const a=items[i];if(a.bar||!a.hi)continue;let j=i;while(items[j+1]&&!items[j+1].bar&&items[j+1].hi&&items[j+1].row===a.row)j++;
+  const b=items[j],by=R[a.row].va;
+  o+=`<text x="${a.x-8}" y="${by}" font-size="12" font-style="italic" font-weight="700" fill="${ink}">8va</text>`;
+  if(j>i)o+=`<path d="M${a.x+16},${by-4} H${b.x+9} V${by+4}" fill="none" stroke="${ink}" stroke-width="1.1" stroke-dasharray="3 2"/>`;i=j}
+ el.innerHTML=o+'</svg>'};
+const ro=new ResizeObserver(es=>es.forEach(e=>STAFF.has(e.target)?drawStaff(e.target):draw(e.target)));
 let FIGS=[];
 const fig=(spec,cap,sub,wide)=>{FIGS.push(spec);return `<figure class="${wide?'wide':''}"><div class="fig" data-x="${FIGS.length-1}"></div><figcaption><b>${cap}</b><span>${sub}</span></figcaption></figure>`};
 const tight=(seq,dir)=>{let lim=LIM,list=shapes(seq,dir,lim);while(!list.length&&lim<12){lim+=2;list=shapes(seq,dir,lim)}return{list,lim}};
@@ -436,7 +477,7 @@ const posSteps=(r,degs)=>{const base=st.gt||30,pc0=pcOf(r),pcs=degs.map(d=>(pc0+
   const shown={s:[notes],nm:nmap,fn:0,rg:[lo,hi],np:1};
   out.push({k:'ask',ph,dur:base,t:`Find every ${list} in frets ${lo} to ${hi}`,f:{s:[[]],fn:0,rg:[lo,hi],np:1},
    x:`Find the lowest of them in this position first, then the rest, saying each name.${top?' Up here, look for a fingering that feels comfortable as well.':''}`});
-  [['lowest','highest','up','down'],['highest','lowest','down','up']].forEach(([a,b,u,v],j)=>[0,1].forEach(clk=>out.push({k:'one',ph,clk,cont:j,dur:base,t:`Frets ${lo} to ${hi}: ${a} to ${b}`,f:shown,
+  [['lowest','highest','up','down'],['highest','lowest','down','up']].forEach(([a,b,u,v],j)=>[0,1].forEach(clk=>out.push({k:'one',ph,clk,cont:j,dur:base,t:`Frets ${lo} to ${hi}: ${a} to ${b}`,f:j?{...shown,s:[rev(notes)]}:shown,
    x:`Start on the ${a} chord tone here and play every one ${u} to the ${b}, then back ${v}. Where a note sits on two strings, take the one your hand reaches first. `+(clk?'With the click: one note per click.':'Out of time: say each name as you land on it.')})))});
  return out};
 /* string drills: kept to one string, two strings, or two strings by three frets, no shape reaches the next note,
@@ -569,7 +610,7 @@ const gSteps0=(id,r)=>{const pi=PATH.findIndex(x=>x.id===id),pg=PATH[pi],prev=PA
  out.push(...posSteps(r,['1',T]),...strSteps(r,['1',T]));
  out.push({k:'names',ph:'Last step',t:'Say the notes',dur:120,x:`Pick ${an(R)} ${R} anywhere on the neck, without the page. Find every ${N} around it, above and below, and play each there and back, saying the names.`});
  return out};
-let G=null,gEl=null,gDone=null;
+let G=null,gEl=null,gSt=null,gDone=null;
 const gq=()=>cur().id;
 const gL=()=>gSteps(G.q,root(),st.gs[G.q]);
 const gPaint=()=>{if(!G)return;const L=gL(),s=L[G.i],lf=Math.max(0,G.left/1000),tot=L.reduce((a,x)=>a+x.dur,0),rem=L.slice(G.i+1).reduce((a,x)=>a+x.dur,0)+lf;
@@ -583,7 +624,7 @@ const gStart=i=>{audio();clearInterval(G?.iv);gDone=null;const S=cur(),pk=pkey(S
  G={q:gq(),i,left:0,paused:false,last:Date.now(),iv:setInterval(gTick,200)};gGo(i)};
 const gPause=()=>{if(!G)return;G.paused=!G.paused;G.last=Date.now();metroFor(gL()[G.i]);renderGuide()};
 const gEnd=done=>{if(!G)return;clearInterval(G.iv);if(tm)stop();if(done){delete st.g[G.q];delete st.gs[G.q];gDone=G.q}G=null;save();renderGuide()};
-const renderGuide=()=>{const el=$('#gd');document.body.classList.toggle('glive',!!G);if(gEl){ro.unobserve(gEl);SPEC.delete(gEl);gEl=null}if(!el||!GK.has(cur().k))return;
+const renderGuide=()=>{const el=$('#gd');document.body.classList.toggle('glive',!!G);if(gEl){ro.unobserve(gEl);SPEC.delete(gEl);gEl=null}if(gSt){ro.unobserve(gSt);STAFF.delete(gSt);gSt=null}if(!el||!GK.has(cur().k))return;
  const q=gq(),pg=cur(),r=root(),L=gSteps(q,r,st.gs[q]),tot=L.reduce((a,x)=>a+x.dur,0),T=pg.k==='tone',C=pg.inv!=null,O=C?Lb(rot(Q[pg.q].d,pg.inv)):'',th=T||C?'':ivName(pg.q),solid=T?'Tones and semitones feel solid':C?`The ${O} shapes feel solid`:`The ${th} feels solid`;
  if(!G||G.q!==q){const was=st.g[q];
   el.innerHTML=`<div class="guide"><h3>${gDone===q?'Lesson done':'Guided lesson'}</h3>
@@ -591,19 +632,20 @@ const renderGuide=()=>{const el=$('#gd');document.body.classList.toggle('glive',
    <div class="acts"><div class="seg" role="group" aria-label="Time per click step; out of time runs three times as long"><span>Click step</span>${[20,30,45,60].map(n=>`<button data-gt="${n}" class="${n===st.gt?'on':''}" aria-pressed="${n===st.gt}">${n<60?n+'s':'1 min'}</button>`).join('')}</div></div>
    <div class="acts">${was!=null?`<button class="btn hot" data-g="resume">Resume at step ${was+1} of ${L.length}</button><button class="btn ghost" data-g="restart">Start over</button>`:`<button class="btn hot" data-g="start">${gDone===q?'Start again':'Start the lesson'}</button>`}</div>
    <label class="done"><input type="checkbox" id="done" ${st.done[pkey(cur())]?'checked':''}>${solid}, mark the page done</label></div>`;return}
- const s=L[G.i],nx=L[G.i+1],drill=s.k==='one'||s.k==='combo';
+ const s=L[G.i],nx=L[G.i+1],drill=s.k==='one'||s.k==='combo',sn=s.k==='ask'?null:staffNotes(s.f);
  el.innerHTML=`<div class="guide">
   <div class="gmeta"><span>Step <b>${G.i+1}</b> of ${L.length}</span><span>${s.ph}</span><span id="gleft"></span></div>
   <div class="bar"><i id="gbar"></i></div>
   <div class="glay">
    <div class="gmain"><div aria-live="polite"><h3>${s.t}</h3>${drill?`<span class="tag ${s.clk?'click':''}">${s.clk?'With the click':'Out of time'}</span>`:s.k==='ask'?'<span class="tag">Name it first</span>':''}<p>${s.x}</p></div>
-    ${s.f?`<figure><div class="fig" id="gfig"></div>${s.cap?`<figcaption>${s.cap}</figcaption>`:''}</figure>`:''}
+    ${s.f?`<figure><div class="fig" id="gfig"></div>${sn?'<div class="staff" id="gstaff"></div>':''}${s.cap?`<figcaption>${s.cap}</figcaption>`:''}</figure>`:''}
     <p class="nextup">${nx&&s.k==='ask'?'Next: the answer, on the neck':nx?`Next: <b>${nx.t}</b>${nx.k==='one'||nx.k==='combo'?(nx.clk?', with the click':', out of time'):''}`:'Next: the end of the lesson'}</p></div>
    <aside class="gside"><div class="clock" id="gclock" aria-hidden="true"></div>
     <div class="gbtns" role="group" aria-label="Lesson controls"><button class="btn hot" data-g="pause">${G.paused?'Resume':'Pause'}</button><button class="btn ghost" data-g="back" ${G.i?'':'disabled'}>← Back</button><button class="btn ghost" data-g="skip">Skip →</button><button class="btn ghost" data-g="stop">Stop</button></div></aside>
   </div>
  </div>`;
  if(s.f){gEl=$('#gfig');SPEC.set(gEl,s.f);ro.observe(gEl)}
+ if(sn){gSt=$('#gstaff');STAFF.set(gSt,sn);ro.observe(gSt)}
  document.documentElement.style.setProperty('--mh',$('.metro').offsetHeight+'px');
  gPaint()};
 const gAct=a=>{const q=gq();
@@ -637,7 +679,7 @@ const deal=()=>{const f=POOL();if(!f.length){st.dl.cur=null;return}const it=pick
  st.dl.cur={q:it.q,k:it.k,seq,dir,sh:place(sh,L)};st.dl.show=!st.dl.hide};
 const renderStep=()=>{
  const S=cur(),r=root(),pk=pkey(S);
- SPEC.forEach((v,el)=>ro.unobserve(el));SPEC.clear();gEl=null;FIGS=[];
+ SPEC.forEach((v,el)=>ro.unobserve(el));SPEC.clear();STAFF.forEach((v,el)=>ro.unobserve(el));STAFF.clear();gEl=gSt=null;FIGS=[];
  let h='';
  if(S.k==='tone'){const R=nm(r),fg=(v,s0,sub)=>{const w=walk(r,s0,[v]);return fig({s:[w.g],nm:w.nmap,fn:w.fn,col:w.col},`${R} ${mvName(v)}: ${w.names[1]}`,sub)};
   h=`<h2>${S.t}</h2><p class="goal">${S.goal}</p><div id="gd"></div><details class="ref"><summary>Every move on one page</summary><p class="count">Going up, a note takes a sharp if it needs one; going down, a flat. The thick ring is ${R}.</p>`+

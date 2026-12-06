@@ -56,6 +56,12 @@ Lesson builders in the script:
   pair and combination. In the tones lesson every move has an ask step, unless the read step just
   before shows it. Play steps that continue a shape (its other direction, a zone's second route)
   carry `cont:1`; `tools/check.js` checks that every other play step follows a recall or read step.
+- Bass-clef staff under the fretboard on every step that shows notes, except recall steps:
+  `staffNotes(f)` reads the figure's groups in playing order (the first half of there-and-back)
+  and writes each spelled name an octave above its sounding pitch (`written`), and `drawStaff`
+  draws it by hand as SVG: heads coloured as on the neck, an accidental on every note, no key
+  signature, bar lines between shapes, rows that wrap, and an 8va over notes more than three
+  ledger lines above the staff. Each row is as tall as its notes need.
 - `gSteps(id,r,seed)` wraps `gSteps0`, triples out-of-time durations and, given a seed, shuffles
   the later rounds (`mixBlocks`). A block runs from one ask, read, warm-up or last step to the
   next. Blocks whose phase starts Pairs, Around one root, Positions, Strings or Boxes are shuffled
@@ -66,13 +72,9 @@ Lesson builders in the script:
 Known limit: root-position and 1st-inversion sevenths cannot mix falling shapes around one root.
 Their falling shapes need the root on a string no rising shape can use. This is geometry.
 
-## Next, agreed and not yet built (build in this order, one commit each)
+## Next
 
-1. Bass-clef staff on every step, under the fretboard: the step's notes in playing order,
-   head colours as on the neck. Written an octave above sounding (open E sounding E1 is
-   written E2). Hidden on recall steps, shown with the answer. Draw it as SVG by hand.
-
-Then a separate keys app (Filippo's MPK Mini, 25 keys, mostly one hand) with the same lesson
+A separate keys app (Filippo's MPK Mini, 25 keys, mostly one hand) with the same lesson
 concept and shared music code: spelling, chord types, lesson order. Hand shapes come from the
 keys, not the fretboard. Web MIDI could check what he plays, but likely only off the artifact
 sandbox (on his website).
