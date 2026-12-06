@@ -77,7 +77,8 @@ Their falling shapes need the root on a string no rising shape can use. This is 
 A separate keys app (Filippo's MPK Mini, 25 keys, mostly one hand) with the same lesson
 concept and shared music code: spelling, chord types, lesson order. Hand shapes come from the
 keys, not the fretboard. Web MIDI could check what he plays, but likely only off the artifact
-sandbox (on his website).
+sandbox (on his website). KEYS.md is the handover for starting it: what carries over from
+`index.html` and the decisions to take with Filippo first.
 
 Open note: the interval lessons' round 2 now pairs below-root shapes; keep checking that every
 group of shapes is also paired and mixed when adding rounds.
