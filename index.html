@@ -32,7 +32,7 @@ button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{o
 .top p{margin:12px 0 0;max-width:62ch;color:#e6d8c8}
 .today{background:var(--wood2);border:1px solid #5a3a28;border-radius:10px;padding:16px}
 .today h3{margin-bottom:10px}
-.roots{display:flex;flex-wrap:wrap;gap:6px}
+.roots{display:grid;gap:10px}.rg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.rg span{flex:0 0 100%;font-size:13px;opacity:.8}
 .chip{min-height:44px;min-width:48px;padding:0 12px;border-radius:8px;border:1px solid #6b4a36;background:transparent;color:var(--cream);font-weight:700}
 .chip.on{background:#ffd03a;color:#1b0f0a;border-color:#ffd03a}
 .find{margin:10px 0 0;font-size:15px;color:#e6d8c8}
@@ -189,7 +189,7 @@ const $=s=>document.querySelector(s);
 const LET='CDEFGAB',PC=[0,2,4,5,7,9,11];
 const parse=s=>({l:LET.indexOf(s[0]),a:s.length>1?(s[1]==='♯'?1:-1):0});
 const pcOf=n=>((PC[n.l]+n.a)%12+12)%12;
-const nm=n=>LET[n.l]+(n.a>0?'♯'.repeat(n.a):'♭'.repeat(-n.a));
+const nm=n=>LET[n.l]+(['𝄫','♭','','♯','𝄪'][n.a+2]??(n.a>0?'♯'.repeat(n.a):'♭'.repeat(-n.a)));
 const up=(n,st,se)=>{const l=(n.l+st)%7;let a=((pcOf(n)+se-PC[l])%12+12)%12;if(a>6)a-=12;return{l,a}};
 const DEG={'1':[0,0],'3':[2,4],'b3':[2,3],'5':[4,7],'b5':[4,6],'7':[6,11],'b7':[6,10]};
 const SEM=Object.fromEntries(Object.entries(DEG).map(([k,v])=>[k,v[1]]));
@@ -200,7 +200,9 @@ const tri=(r,o)=>o.map(d=>sp(r,d)).join(' ');
 const mi=o=>o.map(d=>d==='3'?'b3':d);
 const rev=o=>[...o].reverse();
 const rot=(o,k)=>o.slice(k).concat(o.slice(0,k));
-const ROOTS=['C','G','D','A','E','F','B♭','E♭'];
+/* every root with a key signature, major or minor, round the circle of fifths: the sharp side, then the flat side */
+const ROOTS=[['Sharp side',['C','G','D','A','E','B','F♯','C♯','G♯','D♯','A♯']],['Flat side',['F','B♭','E♭','A♭','D♭','G♭','C♭']]];
+const ROOTSET=ROOTS.flatMap(g=>g[1]);
 const COL={'1':'#ff6a4d','3':'#ffd03a','b3':'#ffd03a','5':'#4fd1e0','b5':'#4fd1e0','7':'#c49bff','b7':'#c49bff'};
 const OFF=[0,5,10,15,20],SN='BEADG',LIM=4,KM=2,OPEN=[11,4,9,2,7];
 const IVN=['','m2','M2','m3','M3','4th','tritone','5th','m6','M6','m7','M7','octave'];
@@ -258,6 +260,7 @@ const KEY='bass-thirds-v1';
 let st={step:0,root:'C',done:{},best:{},sv:{t:'d7',k:0},dl:{cur:null,hide:true,show:false,inc:{iv:true,tri:true,sev:true}},g:{},gt:30};
 try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');delete o.ex;if(o.dl&&!o.dl.inc)o.dl.inc=st.dl.inc;if(o.dl&&o.dl.cur&&!o.dl.cur.seq)o.dl.cur=null;Object.assign(st,o)}catch(e){}
 if(st.step>=STEPS.length)st.step=0;
+if(!ROOTSET.includes(st.root))st.root='C';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const cur=()=>STEPS[st.step].k==='sev'?{i:st.step,t:st.sv.t,k:st.sv.k}:{i:st.step};
 const fromHash=()=>{let m=location.hash.match(/^#step-(\d+)$/);if(m&&+m[1]>=1&&+m[1]<=STEPS.length){st.step=+m[1]-1;return true}
@@ -405,7 +408,7 @@ const gAct=a=>{const q=gq();
  else if(a==='skip')gGo(G.i+1);
  else if(a==='stop')gEnd(false)};
 const renderTop=()=>{
- $('#roots').innerHTML=ROOTS.map(x=>`<button class="chip ${x===st.root?'on':''}" data-r="${x}" aria-pressed="${x===st.root}">${x}</button>`).join('');
+ $('#roots').innerHTML=ROOTS.map(([t,xs])=>`<div class="rg" role="group" aria-label="${t} of the circle of fifths"><span>${t}</span>${xs.map(x=>`<button class="chip ${x===st.root?'on':''}" data-r="${x}" aria-pressed="${x===st.root}">${x}</button>`).join('')}</div>`).join('');
  const r=root(),fr=o=>((pcOf(r)-o)%12+12)%12||12;
  $('#find').textContent=`${nm(r)} major is ${tri(r,['1','3','5'])}, minor is ${tri(r,['1','b3','5'])}. Find ${nm(r)} at the ${ord(fr(4))} fret on E, ${ord(fr(9))} on A, ${ord(fr(11))} on B.`;
  const gd=STEPS[st.step].k==='iv';$('#sess').hidden=gd;
