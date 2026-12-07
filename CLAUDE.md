@@ -1,4 +1,4 @@
-# Thirds to triads
+# Bass
 
 A bass-practice web page: guided lessons that build one chord type in one key, from tones and
 semitones up to every inversion, on a 5-string bass (B E A D G). Everything is in `index.html`:
